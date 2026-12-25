@@ -32,9 +32,15 @@ async function stream(query, accept) {
     })
   })
 }
-assert.equal(await stream('unknown', () => false), 4404)
-assert.equal(await stream('demo&since=-1', () => false), 4400)
-assert.equal(await stream('demo&token=invalid', () => false), 4401)
+// Preserve strict close-code checks for direct servers. On managed edges
+// also accept an explicit rejection with the same code, never a timeout.
+function rejection(m) {
+  if (process.argv.includes('--gateway') && m.type === 'stream_error') return m.code
+  return false
+}
+assert.equal(await stream('unknown', rejection), 4404)
+assert.equal(await stream('demo&since=-1', rejection), 4400)
+assert.equal(await stream('demo&token=invalid', rejection), 4401)
 assert.equal(
   await stream('demo&since=2147483647', (m) => m.type === 'resync_required' && m.reason),
   'cursor_ahead',

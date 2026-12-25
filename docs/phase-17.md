@@ -9,4 +9,3 @@ Open [India vs Australia](http://127.0.0.1:4380/#match). The first innings progr
 - Wickets, fours and sixes trigger short celebrations on incoming live deliveries. Replay does not trigger them. The app respects reduced motion.
 
 This release changes the presentation layer. See the release notes for outstanding public deployment, latency and replay checks.
-

@@ -11,4 +11,3 @@ Open [Krikbuzz Live](http://127.0.0.1:4380/#home). The match ribbon and the live
 5. Switch between Stadium Night and Modern Scorebook. The browser remembers this choice. Decorative transitions respect reduced motion.
 
 The informational pages describe the simulation. Review policy text before a public launch. This phase does not change live prediction eligibility, AI services, replay or backend capacity.
-

@@ -5,18 +5,11 @@ import type { Redis } from 'ioredis'
 import { Room, bound, parseCursor } from './room'
 import { bus } from './bus'
 import { readAccess } from '../security'
-// Some managed gateways lose a close frame sent in the upgrade packet.
-// Confirm that the downstream client has received the handshake first.
+// Managed proxies may swallow close control frames. Send the same rejection
+// as application data first. No invalid connection is joined to a room.
 function rejectConnection(ws: WebSocket, code: number, reason: string) {
   if (ws.readyState !== WebSocket.OPEN) return
-  const timer = setTimeout(() => ws.close(code, reason), 1000)
-  timer.unref()
-  ws.once('close', () => clearTimeout(timer))
-  ws.once('pong', () => {
-    clearTimeout(timer)
-    ws.close(code, reason)
-  })
-  ws.ping()
+  ws.send(JSON.stringify({ type: 'stream_error', code, reason }), () => ws.close(code, reason))
 }
 export function hub(
   app: FastifyInstance,

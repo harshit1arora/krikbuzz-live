@@ -115,6 +115,10 @@ export function watchMatch(
     async function receive(data: string) {
       if (!active()) return
       const msg = JSON.parse(data)
+      if (msg.type === 'stream_error') {
+        ws.close()
+        return
+      }
       if (msg.type === 'commentary' || msg.type === 'summary') {
         const event = insightEvent.safeParse(msg)
         if (event.success) onInsight?.(event.data)
