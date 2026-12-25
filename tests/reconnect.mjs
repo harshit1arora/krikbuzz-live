@@ -62,6 +62,7 @@ const history = (await (await fetch(base + '/api/matches/demo/balls?since=' + st
 assert.ok(history.length >= 2)
 let cursor = start,
   head
+const enriched = []
 const finish = await stream('demo&since=' + start, (m) => {
   if (m.type === 'hello') {
     head = m.lastSeq
@@ -70,8 +71,25 @@ const finish = await stream('demo&since=' + start, (m) => {
   if (m.type !== 'ball') return
   assert.equal(m.seq, ++cursor)
   const expected = history.find((x) => x.seq === cursor)
-  if (expected) assert.deepEqual(m, expected)
+  if (expected?.commentary === null && m.commentary !== null) {
+    // The worker can commit after the REST snapshot and before socket replay.
+    // Verify the full enriched frame in a second bounded read below.
+    assert.equal(typeof m.commentary, 'string')
+    assert.ok(m.commentary.trim())
+    assert.deepEqual({ ...m, commentary: null }, expected)
+    enriched.push(m)
+  } else if (expected) assert.deepEqual(m, expected)
   if (cursor > head) return cursor
 })
 assert.equal(finish, head + 1)
+if (enriched.length) {
+  const after = await fetch(base + '/api/matches/demo/balls?since=' + start + '&through=' + head)
+  assert.ok(after.ok)
+  const { balls } = await after.json()
+  for (const row of enriched)
+    assert.deepEqual(
+      row,
+      balls.find((b) => b.seq === row.seq),
+    )
+}
 console.log('Replay matched HTTP, then live delivery resumed', { start, head, finish })

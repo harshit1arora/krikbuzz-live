@@ -29,7 +29,7 @@ EOF
 unset KB_WORKER_SECRET
 if [[ -z "${KB_LOCAL_AI:-}" ]]; then
   export KB_LOCAL_AI=http://127.0.0.1:11434 KB_EMBEDDED_MODEL=1
-  (unset DATABASE_URL JWT_SECRET; while true; do nice -n 15 ollama serve || true; sleep 5; done) &
+  (unset DATABASE_URL JWT_SECRET; while true; do GOMAXPROCS=1 nice -n 15 ollama serve || true; sleep 5; done) &
 fi
 trap 'for pid in $(jobs -pr); do kill "$pid" 2>/dev/null || true; done' EXIT
 trap 'exit 0' TERM INT

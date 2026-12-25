@@ -88,14 +88,20 @@ ${text}:`,
   review.deadline = 8000
   return review
 }
-export async function recap(items: Highlight[], host?: string) {
+export async function recap(
+  items: Highlight[],
+  host?: string,
+  leadStats?: { total: number; wickets: number; top: number; bestOver: number },
+) {
   if (host)
     try {
       const i = await choose(
         host,
-        'Pick the lead cricket headline by index. ' +
-          items.map((h, i) => i + ' ' + h.text).join(' ') +
-          ' Lead:',
+        process.env.KB_EMBEDDED_MODEL === '1' && leadStats
+          ? `Cricket highlight? 0 score ${leadStats.total}/${leadStats.wickets} 1 batter ${leadStats.top} 2 over ${leadStats.bestOver}. Pick:`
+          : 'Pick the lead cricket headline by index. ' +
+              items.map((h, i) => i + ' ' + h.text).join(' ') +
+              ' Lead:',
         items.length,
         AbortSignal.timeout(18000),
       )
@@ -123,13 +129,15 @@ export async function respond(q: string, rows: Fact[], cycle: number, head: numb
       ]
       const i = await choose(
         host,
-        'Choose the best answer for ' +
-          JSON.stringify(q) +
-          ' 0 ' +
-          alternatives[0] +
-          ' 1 ' +
-          alternatives[1] +
-          ' Answer:',
+        process.env.KB_EMBEDDED_MODEL === '1'
+          ? '0 direct answer 1 include team score. ' + JSON.stringify(q) + ' Style:'
+          : 'Choose the best answer for ' +
+              JSON.stringify(q) +
+              ' 0 ' +
+              alternatives[0] +
+              ' 1 ' +
+              alternatives[1] +
+              ' Answer:',
         2,
         AbortSignal.timeout(8000),
       )

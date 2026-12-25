@@ -32,9 +32,7 @@ export function insights(url: string, connection: Redis, log: Logger) {
                   : outcome
           const i = await choose(
             host,
-            'Cricket commentary focus. 0 context 1 scoreboard 2 short. Dot:2 Six:0 Single:1 ' +
-              event +
-              ':',
+            '0 context 1 score 2 short. Dot:2 Six:0 Single:1 ' + event + ':',
             lines.length,
             signal,
           )
@@ -71,7 +69,14 @@ export function insights(url: string, connection: Redis, log: Logger) {
       let event
       if (summary) {
         if (!last.score.complete) throw Error('Incomplete innings')
-        const result = await recap(highlights(rows), host)
+        const totals = new Map<number, number>()
+        for (const b of rows) totals.set(b.over, (totals.get(b.over) ?? 0) + b.bat_runs + b.extras)
+        const result = await recap(highlights(rows), host, {
+          total: last.score.runs,
+          wickets: last.score.wickets,
+          top: Math.max(0, ...last.score.batters.map((b) => b.runs)),
+          bestOver: Math.max(...totals.values()),
+        })
         log.info({ seq, feature: 'summary', model: result.model }, 'AI result')
         const items = result.items
         const saved = await pool.query(
@@ -102,7 +107,8 @@ export function insights(url: string, connection: Redis, log: Logger) {
     polling = true
     try {
       const tasks = await pool.query(
-        "select id from outbox where kind in ('commentary','innings_closed') and sent_at is null order by created_at limit 32",
+        "select id from outbox where kind in ('commentary','innings_closed') and sent_at is null and created_at <= clock_timestamp() - ($1::int * interval '1 millisecond') order by created_at limit 32",
+        [process.env.KB_EMBEDDED_MODEL === '1' ? 350 : 0],
       )
       if (tasks.rowCount)
         await queue.addBulk(
