@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-[Phase 23 wicket alerts](docs/phase-23.md) · [Phase 22 install and offline guide](docs/phase-22.md) · [Open Krikbuzz Live](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 21 hosting, backup and public test results](docs/phase-21.md)
+[Phase 24 voice questions](docs/phase-24.md) · [Phase 23 wicket alerts](docs/phase-23.md) · [Phase 22 install and offline guide](docs/phase-22.md) · [Open Krikbuzz Live](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 21 hosting, backup and public test results](docs/phase-21.md)
 
 The deployed app uses a claimed Neon Free database and a private SmolLM2 model packaged in the Render web service. Simulated deliveries have a 72-hour retention window with active-cycle and pending-work safeguards. Free hosting can sleep or hit usage limits. The Railway trial and claim instructions in older notes are historical.
 
