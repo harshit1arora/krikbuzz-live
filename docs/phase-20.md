@@ -1,5 +1,7 @@
 # Phase 20 · Release evidence
 
+> Historical report. [Phase 21](phase-21.md) supersedes the database claim, model hosting and deployment instructions below.
+
 [Public match centre](https://krikbuzz-live-7mjd.onrender.com/#match) · [Private repository](https://github.com/harshit1arora/krikbuzz-live)
 
 ## Deployment boundaries

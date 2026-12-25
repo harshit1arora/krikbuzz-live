@@ -1,8 +1,8 @@
 # Krikbuzz Live
 
-[Open the public match centre](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 20 public load tests, rubric and hosting limits](docs/phase-20.md)
+[Open Krikbuzz Live](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 21 hosting, backup and public test results](docs/phase-21.md)
 
-The free demo uses a separate temporary inference worker. The public URL can sleep, and the database requires an owner claim to survive beyond December 28, 2026. Review the Phase 20 notes before relying on it.
+The deployed app uses a claimed Neon Free database and a private SmolLM2 model packaged in the Render web service. Simulated deliveries have a 72-hour retention window with active-cycle and pending-work safeguards. Free hosting can sleep or hit usage limits. The Railway trial and claim instructions in older notes are historical.
 
 [Phase 19 local AI and measured delivery](docs/phase-19.md) covers commentary, Ask, chat moderation and innings recaps. Use `docker compose -f compose.yaml -f compose.ai.yaml up --build -d --wait` with Ollama and Qwen 2.5 0.5B Instruct. For the Windows mixed benchmark use `./tests/ai-isolated.ps1 -Mixed`.
 
