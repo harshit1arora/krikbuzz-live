@@ -1,0 +1,36 @@
+name: kb-release
+x-runtime: &runtime
+  image: ${KB_RUNTIME:-krikbuzz-live-node:local}
+  environment:
+    DATABASE_URL: postgresql://krikbuzz:${KB_DB_PASSWORD:?Set a random hex password}@db:5432/krikbuzz
+x-secure: &secure
+  <<: *runtime
+  environment:
+    DATABASE_URL: postgresql://krikbuzz:${KB_DB_PASSWORD}@db:5432/krikbuzz
+    WEB_ORIGINS: https://${KB_HOST:?Set hostname and optional port}
+services:
+  db:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${KB_DB_PASSWORD}
+    restart: unless-stopped
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+  migrate: *runtime
+  api: *secure
+  api2: *secure
+  worker:
+    <<: *runtime
+    environment:
+      DATABASE_URL: postgresql://krikbuzz:${KB_DB_PASSWORD}@db:5432/krikbuzz
+      KB_LOCAL_AI: ''
+  web:
+    image: ${KB_FRONTEND:-krikbuzz-live-web:latest}
+    restart: unless-stopped
+    ports: !override
+      - '${KB_BIND:-127.0.0.1}:${KB_TLS_PORT:-4443}:443'
+    volumes:
+      - ./infrastructure/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infrastructure/tls.conf:/etc/nginx/kb/tls.conf:ro
+      - ${KB_CERT_DIR:?Set certificate directory}:/etc/nginx/certs:ro

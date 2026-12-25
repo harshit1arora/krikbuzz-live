@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 540">
+<defs>
+<linearGradient id="willow"><stop stop-color="#915123"/><stop offset=".05" stop-color="#ecb97c"/><stop offset=".14" stop-color="#ffdfac"/><stop offset=".56" stop-color="#f5c682"/><stop offset=".89" stop-color="#d69650"/><stop offset=".94" stop-color="#a05925"/><stop offset="1" stop-color="#6a341a"/></linearGradient>
+<linearGradient id="wrap"><stop stop-color="#462519"/><stop offset=".24" stop-color="#ff9653"/><stop offset=".52" stop-color="#ee5b20"/><stop offset="1" stop-color="#782100"/></linearGradient>
+<radialGradient id="leather" cx=".31" cy=".22" r=".82"><stop stop-color="#ff8862"/><stop offset=".26" stop-color="#f03b24"/><stop offset=".62" stop-color="#b51610"/><stop offset=".91" stop-color="#57090b"/><stop offset="1" stop-color="#952517"/></radialGradient>
+<radialGradient id="glint"><stop stop-color="white" stop-opacity=".57"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+<radialGradient id="shadow"><stop stop-opacity=".48"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="face" d="M-16 189Q-63 187-64 218L-58 485Q-56 501 0 501T58 485L64 218Q63 187 16 189Z"/>
+<clipPath id="blade"><use href="#face"/></clipPath>
+<clipPath id="sphere"><circle r="100"/></clipPath>
+<path id="seam" d="M-120 -25Q0 45 120 -25"/>
+</defs>
+<ellipse cx="258" cy="484" rx="206" ry="22" fill="url(#shadow)"/>
+<ellipse cx="446" cy="463" rx="122" ry="16" fill="url(#shadow)"/>
+<g transform="translate(508 18) rotate(41) scale(1.09)">
+<rect x="-15" y="10" width="30" height="203" rx="12" fill="url(#willow)"/>
+<rect x="-19" y="4" width="38" height="171" rx="6" fill="url(#wrap)"/>
+<path d="M-18 10q18 6 36 0M-18 14q18 6 36 0M-18 18q18 6 36 0M-18 22q18 6 36 0M-18 26q18 6 36 0M-18 30q18 6 36 0M-18 34q18 6 36 0M-18 38q18 6 36 0M-18 42q18 6 36 0M-18 46q18 6 36 0M-18 50q18 6 36 0M-18 54q18 6 36 0M-18 58q18 6 36 0M-18 62q18 6 36 0M-18 66q18 6 36 0M-18 70q18 6 36 0M-18 74q18 6 36 0M-18 78q18 6 36 0M-18 82q18 6 36 0M-18 86q18 6 36 0M-18 90q18 6 36 0M-18 94q18 6 36 0M-18 98q18 6 36 0M-18 102q18 6 36 0M-18 106q18 6 36 0M-18 110q18 6 36 0M-18 114q18 6 36 0M-18 118q18 6 36 0M-18 122q18 6 36 0M-18 126q18 6 36 0M-18 130q18 6 36 0M-18 134q18 6 36 0M-18 138q18 6 36 0M-18 142q18 6 36 0M-18 146q18 6 36 0M-18 150q18 6 36 0M-18 154q18 6 36 0M-18 158q18 6 36 0M-18 162q18 6 36 0" fill="none" stroke="#481305" stroke-opacity=".45" stroke-width="1.6"/>
+<rect x="-22" width="44" height="10" rx="4" fill="url(#wrap)"/>
+<use href="#face" fill="url(#willow)"/>
+<g clip-path="url(#blade)">
+<path d="M-55 182q-3 115 -6 330" stroke="#955a2d" stroke-width="0.4" opacity=".32" fill="none"/><path d="M-49 182q-2 115 -5 330" stroke="#955a2d" stroke-width="0.7333333333333334" opacity=".32" fill="none"/><path d="M-43 182q-1 115 -4 330" stroke="#955a2d" stroke-width="1.0666666666666667" opacity=".32" fill="none"/><path d="M-37 182q0 115 -6 330" stroke="#955a2d" stroke-width="1.4" opacity=".32" fill="none"/><path d="M-31 182q1 115 -5 330" stroke="#955a2d" stroke-width="0.4" opacity=".32" fill="none"/><path d="M-25 182q-3 115 -4 330" stroke="#955a2d" stroke-width="0.7333333333333334" opacity=".32" fill="none"/><path d="M-19 182q-2 115 -6 330" stroke="#955a2d" stroke-width="1.0666666666666667" opacity=".32" fill="none"/><path d="M-13 182q-1 115 -5 330" stroke="#955a2d" stroke-width="1.4" opacity=".32" fill="none"/><path d="M-7 182q0 115 -4 330" stroke="#955a2d" stroke-width="0.4" opacity=".32" fill="none"/><path d="M-1 182q1 115 -6 330" stroke="#955a2d" stroke-width="0.7333333333333334" opacity=".32" fill="none"/><path d="M5 182q-3 115 -5 330" stroke="#955a2d" stroke-width="1.0666666666666667" opacity=".32" fill="none"/><path d="M11 182q-2 115 -4 330" stroke="#955a2d" stroke-width="1.4" opacity=".32" fill="none"/><path d="M17 182q-1 115 -6 330" stroke="#955a2d" stroke-width="0.4" opacity=".32" fill="none"/><path d="M23 182q0 115 -5 330" stroke="#955a2d" stroke-width="0.7333333333333334" opacity=".32" fill="none"/><path d="M29 182q1 115 -4 330" stroke="#955a2d" stroke-width="1.0666666666666667" opacity=".32" fill="none"/><path d="M35 182q-3 115 -6 330" stroke="#955a2d" stroke-width="1.4" opacity=".32" fill="none"/><path d="M41 182q-2 115 -5 330" stroke="#955a2d" stroke-width="0.4" opacity=".32" fill="none"/><path d="M47 182q-1 115 -4 330" stroke="#955a2d" stroke-width="0.7333333333333334" opacity=".32" fill="none"/><path d="M53 182q0 115 -6 330" stroke="#955a2d" stroke-width="1.0666666666666667" opacity=".32" fill="none"/>
+<path d="M-14 180 0 284 14 180" fill="#ae712d" opacity=".5"/>
+<path d="M-60 229 0 290 51 227 48 315 0 370-58 315Z" fill="#1a2025"/>
+<path d="M-60 327 0 383 48 325v17L0 401-60 345Z" fill="#f46621"/>
+<path d="M-18 332l7-40h11l-3 16 17-16h13L5 313l12 19H3l-9-15-2 15Z" fill="#ffaf64"/>
+<path d="M48 203 41 500" stroke="white" stroke-opacity=".34" stroke-width="2"/>
+</g></g>
+<g transform="translate(434 336) rotate(-32)">
+<circle r="100" fill="url(#leather)"/>
+<g clip-path="url(#sphere)">
+<path d="M-100 -23Q0 39 100 -23" stroke="#4c0606" stroke-width="38" opacity=".25" fill="none"/>
+<use href="#seam" fill="none" stroke="#540707" stroke-width="6"/>
+<use href="#seam" y="3" fill="none" stroke="#ff7152" stroke-width="2"/>
+<use href="#seam" y="-15" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="-16" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/><use href="#seam" y="-10" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="-11" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/><use href="#seam" y="-5" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="-6" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/><use href="#seam" y="8" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="7" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/><use href="#seam" y="13" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="12" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/><use href="#seam" y="18" fill="none" stroke="#510407" stroke-width="4" stroke-dasharray="6 3"/><use href="#seam" y="17" fill="none" stroke="#ffe4bc" stroke-width="2.7" stroke-dasharray="6 3"/>
+<path fill="none" stroke="#ff9679" stroke-width="1.8" d="M-95 -27A99 99 0 0 1 85 -49"/>
+<rect x="-100" y="-100" width="200" height="200" filter="url(#grain)" opacity=".16"/>
+<ellipse cx="4" cy="-64" rx="53" ry="19" fill="url(#glint)"/>
+</g></g></svg>

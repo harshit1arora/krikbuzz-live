@@ -1,0 +1,10 @@
+{
+  "name": "@krikbuzz/database",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "drizzle-orm": "^0.45",
+    "pg": "^8"
+  }
+}

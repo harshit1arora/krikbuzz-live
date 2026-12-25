@@ -1,0 +1,9 @@
+x-model: &model
+  KB_LOCAL_AI: ${KB_DEDICATED_AI:-http://host.docker.internal:11434}
+services:
+  api:
+    environment: *model
+  api2:
+    environment: *model
+  worker:
+    environment: *model

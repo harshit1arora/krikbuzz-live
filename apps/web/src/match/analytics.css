@@ -1,0 +1,412 @@
+.analytics {
+  --india: #7cc8ff;
+  --aus: #ffcf76;
+  --out: #ff8592;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme='day'] .analytics {
+  --india: #1667a2;
+  --aus: #a55700;
+  --out: #b52747;
+}
+.vizgrid,
+.playergrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.analytics .viz,
+.analytics .lens {
+  padding: 22px 24px;
+}
+.analytics .lens {
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--india) 8%, var(--paper)),
+    var(--paper) 70%
+  );
+  padding-block: 15px;
+}
+.viz-title,
+.segmented,
+.legend,
+.legend span,
+.mixkey,
+.pairrow > div,
+.pairrow small,
+.scrub,
+.statline,
+.mix,
+.recent-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.viz-title,
+.pairrow > div:first-child,
+.statline {
+  justify-content: space-between;
+}
+.analytics .segmented {
+  background: var(--base);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 2px;
+}
+.analytics button {
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 36px;
+  border: 0;
+  justify-content: center;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+.analytics button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.analytics button[aria-pressed='false'] {
+  background: none;
+  color: var(--muted);
+}
+.analytics button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.analytics button:focus-visible,
+.analytics input:focus-visible,
+.analytics summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.analytics button:enabled:hover {
+  color: var(--accent);
+}
+.lens .viz-title > b {
+  font-size: 18px;
+  margin-right: auto;
+  margin-left: 12px;
+}
+.lens .latestpoint {
+  color: var(--accent);
+}
+.scrub input {
+  accent-color: var(--accent);
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  cursor: pointer;
+}
+.scrub {
+  gap: 14px;
+  margin: 8px 0;
+}
+.scrub button {
+  width: 36px;
+  padding: 0;
+}
+.scrub svg {
+  width: 17px;
+}
+.inspect,
+.viz p,
+.plotfoot,
+.legend,
+.statline,
+.pairrow small,
+.mixkey {
+  color: var(--muted);
+  font-size: 13px;
+}
+.inspect b,
+.legend b,
+.statline b,
+.mixkey b {
+  color: var(--text);
+}
+.inspect b {
+  margin-right: 9px;
+}
+.legend {
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.legend i,
+.mixkey i,
+.pairrow small i {
+  display: inline-block;
+  height: 9px;
+  width: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+.legend span:nth-child(2) i {
+  border-radius: 50%;
+}
+.plotfield {
+  position: relative;
+  margin: 28px 12px 34px 32px;
+  height: 190px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.plotfield svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+}
+.xlabel,
+.ylabel {
+  position: absolute;
+  pointer-events: none;
+}
+.xlabel {
+  top: calc(100% + 9px);
+  transform: translateX(-50%);
+}
+.ylabel {
+  right: calc(100% + 12px);
+  transform: translateY(50%);
+}
+.plotfoot {
+  font-size: 12px;
+}
+.stats-data {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.stats-data summary {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+  padding: 13px 0 2px;
+  cursor: pointer;
+}
+.stats-data > div {
+  max-height: 270px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.stats-data table {
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.stats-data td,
+.stats-data th {
+  padding: 9px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.stats-data th:first-child {
+  text-align: left;
+}
+.stats-data thead th {
+  background: var(--soft);
+  position: sticky;
+  top: 0;
+}
+.analytics .pulsebox {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    ),
+    var(--paper);
+}
+.viz p {
+  margin: 12px 0;
+}
+.bigstat {
+  font: 700 62px/1 var(--title);
+  letter-spacing: -1px;
+}
+.bigstat small {
+  font:
+    600 17px 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+.trend {
+  font-size: 14px;
+  color: var(--accent);
+  margin: 10px 0 20px;
+  font-weight: 600;
+}
+.recent-dots {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.recent-dots span {
+  font-size: 12px;
+  font-weight: 750;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.recent-dots .rope {
+  background: var(--aus);
+  color: var(--paper);
+}
+.recent-dots .fall {
+  background: var(--out);
+  color: var(--paper);
+}
+.statline {
+  margin: 20px 0;
+}
+.statline b {
+  display: block;
+  font-size: 20px;
+}
+.pairrow {
+  border-top: 1px solid var(--line);
+  padding: 15px 0 10px;
+  font-size: 14px;
+}
+.pairrow span {
+  white-space: nowrap;
+}
+.pairrow .pairbar {
+  height: 12px;
+  background: var(--soft);
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 0;
+  margin: 9px 0;
+}
+.pairbar i {
+  height: 100%;
+}
+.pairrow > div:last-child {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.pairrow small {
+  font-size: 12px;
+  gap: 4px;
+}
+.mix {
+  margin: 25px 0;
+  gap: 18px;
+}
+.mixring {
+  width: 40%;
+  max-width: 150px;
+  position: relative;
+}
+.mixring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 26px;
+}
+.mixring small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mix > div + div {
+  flex: 1;
+}
+.mixkey {
+  margin: 10px 0;
+}
+.mixkey b {
+  margin-left: auto;
+}
+.playergrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1040px) {
+  .vizgrid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 14px;
+  }
+  .analytics .viz,
+  .analytics .lens {
+    padding: 18px;
+  }
+  .mix {
+    gap: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .vizgrid,
+  .playergrid {
+    display: block;
+  }
+  .mix {
+    gap: 22px;
+  }
+  .mixkey {
+    margin: 14px 0;
+  }
+  .analytics .sheet {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .analytics .viz,
+  .analytics .lens {
+    padding: 14px;
+  }
+  .analytics button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .lens .viz-title {
+    flex-wrap: wrap;
+  }
+  .lens .viz-title > b {
+    margin-left: 0;
+    font-size: 14px;
+  }
+  .analytics .plot .viz-title {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .analytics .inspect b {
+    display: block;
+  }
+  .analytics .legend {
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+  .plotfield {
+    height: 155px;
+    margin-left: 26px;
+  }
+  .analytics .mix {
+    gap: 14px;
+  }
+  .analytics .latestpoint {
+    gap: 3px;
+  }
+  .analytics .latestpoint svg {
+    display: none;
+  }
+  .analytics .pairrow {
+    font-size: 13px;
+  }
+  .analytics .mixring b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 370px) {
+  .analytics .lens .viz-title > b {
+    order: 3;
+    width: 100%;
+  }
+}

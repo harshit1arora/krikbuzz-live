@@ -1,0 +1,35 @@
+name: kb-phase13-lab
+services:
+  db:
+    ports: !reset []
+    command: [postgres, -c, track_commit_timestamp=on]
+  redis:
+    ports: !reset []
+  api: &measured
+    restart: 'no'
+    environment:
+      NODE_OPTIONS: '--import=/app/tests/scale/metrics.mjs'
+    volumes:
+      - ./tests/scale:/app/tests/scale:ro
+  api2: *measured
+  worker:
+    environment:
+      KB_LOCAL_AI: '${LAB_PROVIDER:-}'
+  web:
+    image: krikbuzz-live-web:latest
+    volumes:
+      - ./infrastructure/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: !reset []
+  load:
+    profiles: [bench]
+    image: krikbuzz-live-node:local
+    pull_policy: never
+    entrypoint: [node]
+    environment:
+      BASE_URL: http://web
+      DATABASE_URL: postgresql://krikbuzz:local_only@db:5432/krikbuzz
+    volumes:
+      - ./tests:/app/tests:ro
+networks:
+  default:
+    internal: true

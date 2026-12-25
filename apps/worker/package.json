@@ -1,0 +1,11 @@
+{
+  "name": "@krikbuzz/worker",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "bullmq": "^5",
+    "ioredis": "^5",
+    "pino": "^9"
+  }
+}

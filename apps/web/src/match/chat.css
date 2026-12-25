@@ -1,0 +1,198 @@
+.fanroom {
+  position: relative;
+  min-width: 0;
+}
+.roomhead,
+.roomform > div,
+.roomform small,
+.fanline,
+.quietroom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.roomhead,
+.roomform,
+.roomstatus,
+.reviewqueue {
+  padding: 16px 22px;
+}
+.roomhead,
+.reviewqueue {
+  border-bottom: 1px solid var(--line);
+}
+.roomhead h2 {
+  margin-right: auto;
+}
+.roomhead span,
+.roomhead svg,
+.quietroom svg,
+.roomform small svg {
+  color: var(--accent);
+}
+.roomhead span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.roomlog {
+  height: clamp(220px, 38dvh, 410px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line) transparent;
+}
+.quietroom {
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--muted);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--accent) 5%, transparent),
+    transparent 65%
+  );
+}
+.quietroom b {
+  font-size: 19px;
+  color: var(--text);
+}
+.fanline {
+  align-items: flex-start;
+  padding: 12px 22px;
+  overflow-wrap: anywhere;
+}
+.fanline > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  font-weight: 750;
+  border-radius: 50%;
+  flex: none;
+}
+.fanline:nth-child(even) > span {
+  background: var(--soft);
+  color: var(--text);
+}
+.fanline b {
+  font-size: 14px;
+}
+.fanline time,
+.roomform small,
+.reviewqueue small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fanline time {
+  margin-left: 6px;
+}
+.fanline p,
+.reviewqueue p {
+  margin: 3px 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.fanline button {
+  margin-left: auto;
+}
+.roomform {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  scroll-margin-bottom: 16px;
+}
+.roomform > div {
+  justify-content: space-between;
+}
+.roomform > div + div {
+  margin-top: 9px;
+}
+.roomform input {
+  outline-offset: 2px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 16px;
+}
+.roomform button,
+.fanroom .jumpchat {
+  background: var(--accent);
+  color: var(--ink);
+  border: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.roomform button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.roomform p,
+.roomform .too-long {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.fanroom .jumpchat {
+  position: absolute;
+  bottom: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+}
+.reviewqueue {
+  overflow: auto;
+  max-height: 300px;
+  overflow-wrap: anywhere;
+}
+.reviewqueue > div {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.reviewqueue button {
+  margin: 6px 6px 0 0;
+}
+@media (max-width: 600px) {
+  .centre nav button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 4px;
+  }
+  .roomhead,
+  .roomform,
+  .fanline,
+  .roomstatus,
+  .reviewqueue {
+    padding: 12px;
+  }
+  .roomhead h2 {
+    font-size: 17px;
+  }
+  .roomform small {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .roomform small svg,
+  .roomhead h2 svg {
+    display: none;
+  }
+  .roomform button {
+    padding: 0 10px;
+  }
+  .roomform button svg {
+    display: none;
+  }
+  .roomlog {
+    height: clamp(155px, 35dvh, 285px);
+  }
+  .fanroom .jumpchat {
+    bottom: 106px;
+  }
+}

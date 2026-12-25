@@ -1,0 +1,5 @@
+# Use a separate model host when available. Avoid competing with the match on this machine.
+services:
+  worker:
+    environment:
+      KB_LOCAL_AI: '${KB_DEDICATED_AI:-}'

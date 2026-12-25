@@ -1,0 +1,634 @@
+.arena {
+  font-variant-numeric: tabular-nums;
+  --glass: color-mix(in srgb, var(--hero) 88%, transparent);
+}
+.panorama {
+  position: relative;
+  isolation: isolate;
+  padding: 28px 36px 26px;
+  background: linear-gradient(118deg, var(--hero), var(--soft));
+  overflow: hidden;
+}
+.panorama .stadium {
+  z-index: -2;
+  height: 100%;
+  width: 74%;
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+.panorama:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--hero) 15%, transparent 64%),
+    linear-gradient(0deg, var(--hero), transparent 26%);
+  z-index: -1;
+}
+.broadcast,
+.batting,
+.tally,
+.track,
+.matchline,
+.rival,
+.over-sequence,
+.broadcast > span,
+.lineup button,
+.centre .mini-board {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.broadcast {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 670;
+  color: var(--muted);
+}
+.broadcast > span {
+  padding: 5px 11px;
+  border-radius: 30px;
+  gap: 6px;
+  background: var(--soft);
+  color: var(--text);
+}
+.broadcast .onair {
+  background: #fc533a;
+  color: #fff;
+}
+.centre .broadcast span svg {
+  width: 16px;
+  height: 16px;
+}
+.centre .arena .nation,
+.centre .mini-board .nation {
+  width: 30px;
+  height: 20px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #ffffff26;
+}
+.batting {
+  font-weight: 640;
+  font-size: 26px;
+  letter-spacing: -0.045em;
+  margin-top: 18px;
+}
+.centre .batting small {
+  font-size: 15px;
+}
+.rival {
+  position: absolute;
+  top: 28px;
+  right: 30px;
+  background: var(--glass);
+  padding: 10px 16px;
+  backdrop-filter: blur(16px);
+  border-radius: 30px;
+  font-weight: 650;
+  gap: 9px;
+  font-size: 14px;
+  border: 1px solid #ffffff22;
+}
+.rival b {
+  color: var(--muted);
+  font-weight: 520;
+}
+.centre .arena .rival .nation {
+  width: 23px;
+  height: 15px;
+}
+.tally {
+  gap: 28px;
+  margin: 4px 0 14px;
+}
+.tally > b {
+  font-size: clamp(78px, 8vw, 110px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.085em;
+  padding-right: 0.08em;
+}
+.tally > b span {
+  color: var(--accent);
+  font-weight: 350;
+  padding: 0 0.045em;
+}
+.tally > div {
+  border-left: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  padding-left: 24px;
+}
+.tally > div span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  gap: 14px;
+}
+.tally > div b {
+  font-size: 19px;
+  color: var(--text);
+  letter-spacing: -0.025em;
+}
+.matchline {
+  font-size: 20px;
+  font-weight: 610;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.track {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+  font-weight: 570;
+}
+.track progress {
+  appearance: none;
+  border: 0;
+  height: 5px;
+  border-radius: 10px;
+  width: min(210px, 52%);
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--accent);
+}
+.track progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.track progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 8px;
+  transition: width 0.45s ease;
+}
+.track progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.centre .lineup button {
+  justify-content: start;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 21px 7%;
+  gap: 12px;
+  min-width: 0;
+}
+.centre .lineup button + button {
+  border-left: 1px solid var(--line);
+}
+.centre .lineup button:is(:hover, :focus-visible) {
+  background: var(--soft);
+  outline-offset: -4px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #508fe2, #1c3985);
+  color: white;
+  letter-spacing: -0.04em;
+  font-size: 15px;
+}
+.lineup button:last-child .monogram {
+  background: linear-gradient(145deg, #359e80, #124638);
+}
+.player-info {
+  display: grid;
+}
+.player-info b {
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  font-weight: 620;
+}
+.fig {
+  margin-left: auto;
+  font-size: 21px;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+}
+.lineup svg {
+  color: var(--muted);
+}
+.over-sequence {
+  padding: 18px 2.7%;
+  font-weight: 640;
+  gap: 24px;
+}
+.over-sequence > small {
+  margin-left: auto;
+}
+.over-sequence b {
+  color: var(--text);
+  margin-left: 6px;
+}
+.over-sequence .marks {
+  max-width: none;
+}
+.over-sequence .marker {
+  height: 32px;
+  min-width: 32px;
+}
+.centre .player-dialog {
+  padding: 28px;
+  margin: auto;
+}
+.centre .player-dialog h2 {
+  font: 650 34px/1.15 var(--title);
+  margin: 8px 0 24px;
+}
+.player-dialog dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.player-dialog dl div {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 14px;
+}
+.player-dialog dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.player-dialog dd {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  height: 0;
+}
+.centre .mini-board {
+  width: 100%;
+  min-height: 52px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(20px);
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 6px 14px #0001;
+  justify-content: start;
+  padding: 0 20px;
+}
+.mini-board b {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+.mini-board > span:not(.marker) {
+  color: var(--muted);
+}
+.centre .mini-board small {
+  margin-left: auto;
+  color: var(--accent);
+}
+body .centre nav[role='tablist'] {
+  position: sticky;
+  top: 58px;
+  scroll-margin-top: 58px;
+  z-index: 7;
+  box-shadow: 0 6px 18px #0001;
+}
+body .centre nav[role='tablist'] button[role='tab'] {
+  height: 48px;
+}
+.short-tab {
+  display: none;
+}
+.centre #details {
+  scroll-margin-top: 134px;
+}
+.centre .burst {
+  position: absolute;
+  top: 39%;
+  right: 11%;
+  color: #fff;
+  background: #1667dc;
+  box-shadow: 0 12px 40px #02082740;
+  border: 0;
+  border-radius: 22px;
+  font: italic 700 58px/1 var(--title);
+  padding: 18px 30px;
+  letter-spacing: -0.07em;
+  transform: rotate(-6deg);
+  overflow: hidden;
+}
+.centre .burst.loss {
+  background: #bd2346;
+}
+.centre .burst.maximum {
+  background: #7346d7;
+}
+.burst:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, #fff6 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+@media (max-width: 980px) {
+  .monogram {
+    display: none;
+  }
+  .centre .lineup button {
+    padding: 16px 6%;
+    gap: 6px;
+  }
+  .player-info b {
+    font-size: 15px;
+  }
+  .fig {
+    font-size: 17px;
+  }
+  body .centre nav[role='tablist'] button[role='tab'] {
+    padding: 0 7px;
+  }
+  .panorama .stadium {
+    width: 68%;
+  }
+  .panorama:before {
+    background:
+      linear-gradient(90deg, var(--hero) 24%, transparent 80%),
+      linear-gradient(0deg, var(--hero), transparent 40%);
+  }
+}
+@media (max-width: 760px) {
+  .centre .fixture {
+    margin: 4px 0 10px;
+  }
+  .panorama {
+    padding: 20px;
+  }
+  .panorama .stadium {
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent 4%, #000 63%);
+    opacity: 0.92;
+  }
+  .panorama:before {
+    background:
+      linear-gradient(90deg, var(--hero) 12%, transparent 86%),
+      linear-gradient(0deg, var(--hero) 12%, transparent 49%);
+  }
+  .broadcast {
+    font-size: 10px;
+    gap: 7px;
+    letter-spacing: 0.045em;
+  }
+  .broadcast > span {
+    padding: 5px 8px;
+  }
+  .rival {
+    right: 14px;
+    top: 18px;
+    padding: 6px 9px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .centre .arena .rival .nation {
+    width: 18px;
+    height: 12px;
+  }
+  .batting {
+    font-size: 21px;
+    margin-top: 19px;
+    gap: 8px;
+  }
+  .centre .batting small {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .tally {
+    margin: 5px 0 22px;
+    gap: 12px;
+  }
+  .tally > b {
+    font-size: clamp(48px, 15.4vw, 76px);
+  }
+  .tally > div {
+    background: var(--glass);
+    border: 0;
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+  .tally > div span {
+    font-size: 10px;
+    gap: 7px;
+  }
+  .tally > div b {
+    font-size: 14px;
+  }
+  .matchline {
+    font-size: 16px;
+  }
+  .track {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .centre .lineup button {
+    display: block;
+    position: relative;
+    padding: 13px 9%;
+  }
+  .centre .lineup button svg {
+    position: absolute;
+    right: 5px;
+    bottom: 17px;
+    width: 13px;
+    height: 13px;
+  }
+  .centre .player-info small,
+  .centre .fig small {
+    font-size: 11px;
+  }
+  .player-info b {
+    font-size: clamp(11px, 3.28vw, 16px);
+    margin: 4px 0;
+  }
+  .over-sequence {
+    flex-wrap: wrap;
+    gap: 10px 4px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  .over-sequence .marks {
+    order: 3;
+    width: 100%;
+    gap: 8px;
+  }
+  .over-sequence .marker {
+    height: 29px;
+    min-width: 29px;
+  }
+  .centre .over-sequence small {
+    font-size: 11px;
+  }
+  .centre .mini-board {
+    padding: 0 10px;
+    gap: 7px;
+    font-size: 12px;
+    min-height: 46px;
+  }
+  .centre .mini-board b {
+    font-size: 15px;
+  }
+  .centre .mini-board small {
+    font-size: 11px;
+  }
+  .centre .mini-board .nation {
+    width: 21px;
+    height: 14px;
+  }
+  body .centre nav[role='tablist'] {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px;
+    border-radius: 20px;
+    top: 49px;
+    scroll-margin-top: 49px;
+    padding: 4px;
+  }
+  body .centre nav[role='tablist'] button[role='tab'] {
+    border-radius: 16px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    height: 54px;
+    padding: 0;
+  }
+  body .centre nav[role='tablist'] button[role='tab'] svg {
+    display: block;
+  }
+  .short-tab {
+    display: inline;
+  }
+  .full-tab {
+    display: none;
+  }
+  .centre .burst {
+    top: auto;
+    right: 12px;
+    bottom: 57px;
+    font-size: 23px;
+    padding: 10px 14px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 500px) {
+  .centre .burst {
+    top: 55px;
+    bottom: auto;
+    right: 10px;
+    font-size: 18px;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+  .centre .burst svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .panorama {
+    padding: 16px 12px;
+  }
+  .rival {
+    right: 8px;
+    top: 14px;
+  }
+  .centre .rival .nation,
+  .centre .mini-board .nation {
+    display: none;
+  }
+  .centre .mini-board {
+    gap: 5px;
+  }
+  .centre .mini-board .marker {
+    display: none;
+  }
+  .centre .lineup button {
+    padding: 10px 6%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tally > b,
+  .mini-board,
+  .over-sequence .marker:not(.empty),
+  .player-dialog[open] {
+    animation: score-rise 0.32s ease-out;
+  }
+  .panorama {
+    animation: innings-in 0.6s ease-out;
+  }
+  .burst {
+    animation: hit 1.4s both;
+  }
+  .burst:before {
+    animation: sweep 0.75s 0.18s ease-out;
+  }
+  .onair svg {
+    animation: signal 2s ease-in-out infinite;
+  }
+  @keyframes score-rise {
+    from {
+      opacity: 0.5;
+      transform: translateY(5px);
+    }
+  }
+  @keyframes innings-in {
+    from {
+      opacity: 0.4;
+      transform: translateY(7px);
+    }
+  }
+  @keyframes sweep {
+    to {
+      transform: translateX(120%);
+    }
+  }
+  @keyframes signal {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes hit {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.8);
+    }
+    18%,
+    80% {
+      opacity: 1;
+      transform: rotate(-6deg) scale(1);
+    }
+  }
+}
+
+.centre .mini-board {
+  background: var(--paper);
+}
+.centre .lineup button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.centre .over-sequence .marker {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .panorama .track,
+  .panorama .matchline {
+    color: var(--text);
+  }
+  .panorama .matchline {
+    text-shadow: 0 1px 8px var(--hero);
+  }
+  .centre .over-sequence .marks {
+    flex-wrap: wrap;
+  }
+}

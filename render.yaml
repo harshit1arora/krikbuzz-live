@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    dockerfilePath: ./infrastructure/Render.Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/ready
+    autoDeployTrigger: off
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krikbuzz-db
+          property: connectionString
+      - fromGroup: krikbuzz-inference
+  - type: web
+    name: krikbuzz-inference
+    runtime: docker
+    dockerfilePath: ./infrastructure/Inference.Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - fromGroup: krikbuzz-inference
+envVarGroups:
+  - name: krikbuzz-inference
+    envVars:
+      - key: KB_AI_TOKEN
+        generateValue: true
+databases:
+  - name: krikbuzz-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: '16'
+    ipAllowList: []

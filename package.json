@@ -1,0 +1,49 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"tsx watch apps/server/src/index.ts\" \"tsx watch apps/worker/src/index.ts\" \"vite apps/web\"",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx packages/database/src/migrate.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit tests/contract",
+    "test:integration": "vitest run tests/integration",
+    "build": "npm run typecheck && vite build apps/web && node infrastructure/build.mjs",
+    "check": "npm run format:check && npm run lint && npm test && npm run build",
+    "start": "node dist/server.mjs",
+    "stack": "docker compose up --build -d --wait",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/pg": "^8",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.6",
+    "tsx": "^4",
+    "esbuild": "^0.25.12",
+    "prettier": "^3",
+    "eslint": "^9",
+    "@eslint/js": "^9",
+    "typescript-eslint": "^8",
+    "drizzle-kit": "^0.31",
+    "concurrently": "^9",
+    "@electric-sql/pglite": "^0.3.10",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4"
+  }
+}

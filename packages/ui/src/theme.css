@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --base: #101012;
+  --paper: #1a1a1e;
+  --line: #343438;
+  --text: #faf8f4;
+  --muted: #b5b3b5;
+  --accent: #ffa360;
+  --ink: #211409;
+  --soft: #27272c;
+  --title: 'DM Sans Variable', sans-serif;
+  --radius: 22px;
+}
+:root[data-theme='day'] {
+  color-scheme: light;
+  --base: #f7f3ea;
+  --paper: #fffcf6;
+  --line: #e1dbd0;
+  --text: #171619;
+  --muted: #66605b;
+  --accent: #b5490e;
+  --ink: white;
+  --soft: #eee8df;
+}

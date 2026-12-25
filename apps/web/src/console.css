@@ -1,0 +1,407 @@
+.ops {
+  width: min(1160px, 92%);
+  margin: 36px auto;
+  --danger: #ff9298;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme='day'] .ops {
+  --danger: #ad233a;
+}
+.ops svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.ops h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  margin: 6px 0;
+}
+.ops h2,
+.op-title,
+.op-row,
+.op-buttons,
+.op-entry,
+.op-tabs,
+.op-control,
+.op-pages,
+.op-node,
+.op-options,
+.op-refresh,
+.op-label,
+.op-node span,
+.op-metrics small,
+.op-room h2 a,
+.ops.gate a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.op-title,
+.op-row,
+.op-entry,
+.op-node,
+.op-pages {
+  justify-content: space-between;
+}
+.op-label,
+.op-tabs button[aria-pressed='true'],
+.ops .on,
+.ops h2 svg,
+.op-metrics svg,
+.ops .op-link,
+.ops.gate a {
+  color: var(--accent);
+}
+.ops .red,
+.ops .op-error {
+  color: var(--danger);
+}
+.op-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-weight: 750;
+}
+.ops h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.ops button,
+.ops select,
+.ops input {
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  min-height: 42px;
+  border: 1px solid var(--line);
+  padding: 0 13px;
+}
+.ops button:enabled:hover,
+.ops select:hover {
+  border-color: var(--accent);
+}
+.ops button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ops button.go {
+  background: var(--accent);
+  color: var(--ink);
+  border-color: transparent;
+}
+.ops small,
+.ops label,
+.ops .op-row,
+.op-node,
+.op-pages {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ops h2,
+.op-node b {
+  color: var(--text);
+}
+.op-tabs {
+  margin: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.op-tabs button {
+  color: var(--muted);
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  border-bottom: 3px solid transparent;
+  min-height: 52px;
+}
+.op-tabs button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.op-tabs b {
+  background: var(--soft);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.op-panel,
+.op-notice,
+.op-error,
+.ops dialog {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 22px;
+  min-width: 0;
+}
+.op-notice,
+.op-error {
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  color: var(--accent);
+}
+.op-metrics,
+.op-rooms {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.op-rooms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.op-metrics b {
+  font-size: 30px;
+  display: block;
+  margin: 9px 0;
+  letter-spacing: -1px;
+}
+.op-metrics .op-panel {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--accent) 5%, var(--paper)),
+    var(--paper) 80%
+  );
+}
+.op-row {
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.op-room .op-row:last-child {
+  margin: 0;
+}
+.op-pill {
+  border-radius: 20px;
+  background: var(--soft);
+  padding: 5px 12px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.op-score {
+  font: 700 34px var(--title);
+  margin: 20px 0;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.ops .op-score small {
+  font:
+    500 14px 'DM Sans Variable',
+    sans-serif;
+}
+.op-control,
+.op-entry,
+.op-node {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 6px;
+  margin-top: 16px;
+}
+.op-control {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.op-control label {
+  flex: 1;
+  min-width: 120px;
+}
+.op-control input,
+.op-options select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.ops .op-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 2px;
+  font-size: 13px;
+}
+.op-options {
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.op-entry {
+  overflow-wrap: anywhere;
+}
+.op-entry p {
+  color: var(--text);
+  margin: 8px 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.op-entry > small,
+.op-buttons {
+  flex: none;
+}
+.op-empty {
+  margin: 30px 0;
+  text-align: center;
+  font-size: 15px;
+}
+.op-pages {
+  margin-top: 22px;
+}
+.ops dialog {
+  width: min(440px, 92%);
+  color: var(--text);
+  margin: auto;
+}
+.ops dialog::backdrop {
+  background: #030911ba;
+  backdrop-filter: blur(4px);
+}
+.ops dialog p,
+.ops.gate p {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 15px 0 24px;
+  overflow-wrap: anywhere;
+}
+.ops dialog .op-buttons {
+  justify-content: end;
+}
+.ops dialog button.red {
+  background: var(--danger);
+  color: var(--paper);
+}
+.ops.gate {
+  max-width: 550px;
+  margin: 12vh auto;
+}
+.ops.gate svg {
+  color: var(--accent);
+}
+@media (max-width: 1030px) {
+  .op-rooms {
+    grid-template-columns: 1fr;
+  }
+  .op-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .op-node {
+    flex-wrap: wrap;
+  }
+  .op-node b {
+    width: 100%;
+  }
+}
+@media (max-width: 660px) {
+  .ops {
+    margin: 22px auto;
+  }
+  .op-title {
+    align-items: end;
+  }
+  .op-refresh {
+    flex-direction: column-reverse;
+    gap: 5px;
+  }
+  .ops .op-refresh small {
+    font-size: 11px;
+  }
+  .op-metrics,
+  .op-rooms {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .op-panel {
+    padding: 15px;
+  }
+  .op-metrics b {
+    font-size: 22px;
+  }
+  .op-metrics small,
+  .op-row,
+  .ops .op-row small,
+  .op-node {
+    font-size: 12px;
+  }
+  .op-tabs {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .ops .op-tabs button {
+    font-size: 13px;
+    min-height: 60px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 6px;
+    position: relative;
+  }
+  .op-tabs b {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .op-control label {
+    width: 100%;
+    flex: auto;
+  }
+  .op-entry {
+    align-items: start;
+    flex-direction: column;
+  }
+  .ops .op-control button {
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .op-options label {
+    width: 100%;
+  }
+  .op-control input {
+    font-size: 16px;
+  }
+  .op-score {
+    font-size: 28px;
+  }
+  .op-node {
+    justify-content: start;
+    gap: 12px;
+  }
+  .op-metrics .op-panel {
+    padding: 14px 11px;
+  }
+  .op-metrics small {
+    gap: 6px;
+  }
+  .ops h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 380px) {
+  .ops .op-title h1 {
+    font-size: 26px;
+  }
+  .ops .op-title {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ops .op-refresh button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .ops .op-refresh small {
+    font-size: 10px;
+  }
+  .op-control button svg,
+  .op-metrics svg {
+    display: none;
+  }
+  .ops .op-row {
+    font-size: 11px;
+  }
+  .ops .op-tabs button {
+    font-size: 12px;
+  }
+  .ops dialog button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+}

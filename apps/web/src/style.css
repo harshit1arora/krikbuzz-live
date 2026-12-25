@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+@import '../../../packages/ui/src/theme.css';
+body {
+  background: var(--base);
+  color: var(--text);
+  font-family: 'DM Sans Variable', sans-serif;
+  margin: 0;
+}
+header {
+  padding: 14px 5%;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+strong {
+  font-style: italic;
+  font-size: clamp(18px, 3vw, 26px);
+  letter-spacing: -1px;
+}
+em,
+.eyebrow,
+[data-ok='true'] {
+  color: var(--accent);
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  border-color: var(--accent);
+}
+main {
+  width: min(650px, 92%);
+  margin: clamp(48px, 10vh, 120px) auto;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+h1 {
+  font: 700 clamp(40px, 7vw, 64px)/1.1 var(--title);
+  margin: 12px 0;
+}
+p,
+small,
+section svg {
+  color: var(--muted);
+}
+section {
+  margin: 30px 0 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+section div {
+  padding: 22px 5%;
+}
+section div + div {
+  border-top: 1px solid var(--line);
+}
+section span {
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 420px) {
+  button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  small {
+    font-size: 12px;
+  }
+}

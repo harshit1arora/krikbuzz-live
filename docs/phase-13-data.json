@@ -1,0 +1,438 @@
+{
+  "m13": {
+    "viewers": 2000,
+    "start": 1797968235470,
+    "end": 1797968280511,
+    "from": 52,
+    "to": 67,
+    "mode": "mixed",
+    "live": {
+      "n": 28278,
+      "p50": 263,
+      "p95": 2648,
+      "p99": 3154,
+      "max": 3537
+    },
+    "replay": {
+      "n": 1722,
+      "p50": 6451,
+      "p95": 16024,
+      "p99": 16427,
+      "max": 16565
+    },
+    "maxInterval": 5983,
+    "bytes": 71332984,
+    "missing": 0,
+    "doubles": 0,
+    "http": {
+      "auth/signup 201": 1,
+      "auth/login 200": 2,
+      "matches/demo/chat 201": 5,
+      "matches/demo/leaderboard 200": 5,
+      "matches/demo/predictions 201": 3,
+      "matches/demo/predictions 409": 3
+    },
+    "clients": [
+      {
+        "nodes": {
+          "e4ef2a8d7846": 253,
+          "a8fc83424b39": 247
+        },
+        "gaps": 0,
+        "errors": 52,
+        "rejoins": 100
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 248,
+          "a8fc83424b39": 252
+        },
+        "gaps": 0,
+        "errors": 37,
+        "rejoins": 100
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 257,
+          "a8fc83424b39": 243
+        },
+        "gaps": 0,
+        "errors": 49,
+        "rejoins": 100
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 244,
+          "a8fc83424b39": 256
+        },
+        "gaps": 0,
+        "errors": 26,
+        "rejoins": 100
+      }
+    ],
+    "samples": {
+      "api-1": {
+        "count": 9,
+        "worstLoopMax": 1762,
+        "worstLoop99": 1459,
+        "rssMiB": [105, 106, 106, 104, 104, 104, 104, 108, 111]
+      },
+      "api2-1": {
+        "count": 9,
+        "worstLoopMax": 2008,
+        "worstLoop99": 1686,
+        "rssMiB": [106, 106, 106, 105, 108, 119, 119, 119, 120]
+      }
+    }
+  },
+  "m500": {
+    "viewers": 500,
+    "start": 1797968308155,
+    "end": 1797968398168,
+    "from": 76,
+    "to": 106,
+    "mode": "mixed",
+    "live": {
+      "n": 14800,
+      "p50": 98,
+      "p95": 218,
+      "p99": 324,
+      "max": 391
+    },
+    "replay": {
+      "n": 200,
+      "p50": 1658,
+      "p95": 1793,
+      "p99": 1824,
+      "max": 1830
+    },
+    "maxInterval": 3057,
+    "bytes": 35670000,
+    "missing": 0,
+    "doubles": 0,
+    "http": {
+      "auth/signup 201": 1,
+      "auth/login 200": 4,
+      "matches/demo/chat 201": 9,
+      "matches/demo/leaderboard 200": 9,
+      "matches/demo/predictions 201": 4,
+      "matches/demo/predictions 409": 4
+    },
+    "clients": [
+      {
+        "nodes": {
+          "e4ef2a8d7846": 65,
+          "a8fc83424b39": 60
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 50
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 63,
+          "e4ef2a8d7846": 62
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 50
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 61,
+          "e4ef2a8d7846": 64
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 50
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 65,
+          "e4ef2a8d7846": 60
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 50
+      }
+    ],
+    "samples": {
+      "api-1": {
+        "count": 18,
+        "worstLoopMax": 517,
+        "worstLoop99": 88,
+        "rssMiB": [
+          120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120
+        ]
+      },
+      "api2-1": {
+        "count": 18,
+        "worstLoopMax": 498,
+        "worstLoop99": 62,
+        "rssMiB": [
+          120, 120, 120, 120, 120, 120, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121
+        ]
+      }
+    }
+  },
+  "leader": {
+    "viewers": 40,
+    "start": 1797968419863,
+    "end": 1797968465285,
+    "from": 113,
+    "to": 128,
+    "mode": "observe",
+    "live": {
+      "n": 530,
+      "p50": 55,
+      "p95": 230,
+      "p99": 245,
+      "max": 247
+    },
+    "replay": {
+      "n": 60,
+      "p50": 8551,
+      "p95": 28841,
+      "p99": 30336,
+      "max": 30336
+    },
+    "maxInterval": 5830,
+    "bytes": 1406296,
+    "missing": 10,
+    "doubles": 0,
+    "http": {},
+    "clients": [
+      {
+        "nodes": {
+          "e4ef2a8d7846": 5,
+          "a8fc83424b39": 5
+        },
+        "gaps": 0,
+        "errors": 11,
+        "rejoins": 5
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 10,
+        "rejoins": 4
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 7,
+          "a8fc83424b39": 3
+        },
+        "gaps": 0,
+        "errors": 11,
+        "rejoins": 7
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 6,
+          "e4ef2a8d7846": 4
+        },
+        "gaps": 0,
+        "errors": 8,
+        "rejoins": 4
+      }
+    ]
+  },
+  "redis": {
+    "viewers": 40,
+    "start": 1797968495731,
+    "end": 1797968540759,
+    "from": 139,
+    "to": 154,
+    "mode": "observe",
+    "live": {
+      "n": 600,
+      "p50": 128,
+      "p95": 319,
+      "p99": 348,
+      "max": 362
+    },
+    "replay": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "maxInterval": 3148,
+    "bytes": 1424160,
+    "missing": 0,
+    "doubles": 0,
+    "http": {},
+    "clients": [
+      {
+        "nodes": {
+          "a8fc83424b39": 7,
+          "e4ef2a8d7846": 3
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 5,
+          "a8fc83424b39": 5
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 8,
+          "e4ef2a8d7846": 2
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      }
+    ]
+  },
+  "provider": {
+    "viewers": 40,
+    "start": 1797968573793,
+    "end": 1797968618988,
+    "from": 165,
+    "to": 180,
+    "mode": "observe",
+    "live": {
+      "n": 600,
+      "p50": 99,
+      "p95": 1040,
+      "p99": 2438,
+      "max": 2471
+    },
+    "replay": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "maxInterval": 3599,
+    "bytes": 1425600,
+    "missing": 0,
+    "doubles": 0,
+    "http": {},
+    "clients": [
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 6,
+          "a8fc83424b39": 4
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 5,
+          "a8fc83424b39": 5
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 0,
+        "rejoins": 0
+      }
+    ]
+  },
+  "fixed": {
+    "viewers": 40,
+    "start": 1797968683148,
+    "end": 1797968728220,
+    "from": 201,
+    "to": 216,
+    "mode": "observe",
+    "live": {
+      "n": 600,
+      "p50": 81,
+      "p95": 131,
+      "p99": 156,
+      "max": 170
+    },
+    "replay": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "maxInterval": 4672,
+    "bytes": 1436120,
+    "missing": 0,
+    "doubles": 0,
+    "http": {},
+    "clients": [
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 5,
+        "rejoins": 5
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 5,
+          "a8fc83424b39": 5
+        },
+        "gaps": 0,
+        "errors": 5,
+        "rejoins": 5
+      },
+      {
+        "nodes": {
+          "e4ef2a8d7846": 5,
+          "a8fc83424b39": 5
+        },
+        "gaps": 0,
+        "errors": 5,
+        "rejoins": 5
+      },
+      {
+        "nodes": {
+          "a8fc83424b39": 5,
+          "e4ef2a8d7846": 5
+        },
+        "gaps": 0,
+        "errors": 5,
+        "rejoins": 5
+      }
+    ]
+  }
+}

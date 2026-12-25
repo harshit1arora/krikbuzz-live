@@ -1,0 +1,13 @@
+{
+  "name": "@krikbuzz/web",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^0.525.0",
+    "@fontsource-variable/dm-sans": "^5",
+    "@fontsource/barlow-condensed": "^5"
+  }
+}
