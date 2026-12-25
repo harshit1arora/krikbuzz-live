@@ -25,11 +25,11 @@ http {
   include /tmp/site.conf;
 }
 EOF
-if [[ -n "${KB_WORKER_SECRET:-}" ]]; then
-  export KB_LOCAL_AI=http://127.0.0.1:11435
-  node relay.mjs &
-  unset KB_WORKER_SECRET
-  sed -i '/^  location = \/ws/i\  location = /_model { access_log off; proxy_pass http://127.0.0.1:11435; proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade"; proxy_read_timeout 75s; }' /tmp/site.conf
+# No externally reachable inference endpoint. Keep scoring alive if inference fails.
+unset KB_WORKER_SECRET
+if [[ -z "${KB_LOCAL_AI:-}" ]]; then
+  export KB_LOCAL_AI=http://127.0.0.1:11434 KB_EMBEDDED_MODEL=1
+  (unset DATABASE_URL JWT_SECRET; while true; do nice -n 15 ollama serve || true; sleep 5; done) &
 fi
 trap 'jobs -pr | xargs -r kill' EXIT
 trap 'exit 0' TERM INT

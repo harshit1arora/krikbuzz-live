@@ -34,7 +34,9 @@ export function rules(text: string): Decision {
     /(fuck|fukyou|bitch|as[h]+ole|motherf|chutiya|chutiye|chutia|madarch|maderch|bhench|behench|banchod|bsdk|bhosd|gandu|gandmar|हरामखोर|मादरचोद|बहनचोद|चूतिया)/u.test(
       flat + ' ' + raw,
     ) ||
-    /\b(?:shit|idiot|moron|bastard|mc|bc|harami|kamine|kutta|saala)\b/.test(words)
+    /\b(?:shut up loser|you are pathetic|you are a loser|shit|idiot|moron|bastard|mc|bc|harami|kamine|kutta|saala)\b/.test(
+      words,
+    )
   )
     return block('Keep chat respectful. Remove abusive language.')
   if (

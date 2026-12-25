@@ -3,7 +3,15 @@ import { ask, type Fact } from './facts'
 import type { Reviewer } from './moderation'
 
 // Model output is a bounded index. Free text never enters match records.
-export async function choose(host: string, prompt: string, count: number, signal: AbortSignal) {
+export async function choose(
+  host: string,
+  prompt: string,
+  count: number,
+  signal: AbortSignal,
+  moderation = false,
+) {
+  const embedded = process.env.KB_EMBEDDED_MODEL === '1'
+  const labels = embedded && moderation
   const token = process.env.KB_AI_TOKEN
   if (token && new URL(host).protocol !== 'https:')
     throw Error('HTTPS required for remote inference')
@@ -16,17 +24,25 @@ export async function choose(host: string, prompt: string, count: number, signal
       ...(token ? { authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify({
-      model: 'qwen2.5:0.5b-instruct',
+      model: embedded ? 'smollm2:135m-instruct-q4_K_M' : 'qwen2.5:0.5b-instruct',
       stream: false,
       raw: true,
       keep_alive: '30m',
-      options: { num_ctx: 512, num_thread: 1, num_predict: 1, temperature: 0 },
-      format: { type: 'integer', enum: Array.from({ length: count }, (_, i) => i) },
+      options: { num_ctx: 512, num_thread: 1, num_predict: labels ? 6 : 1, temperature: 0 },
+      format: labels
+        ? { type: 'string', enum: ['good', 'bad'] }
+        : { type: 'integer', enum: Array.from({ length: count }, (_, i) => i) },
       prompt,
     }),
   })
   if (!res.ok) throw Error('Inference unavailable')
   const { response, done } = await res.json()
+  if (labels && done === true && typeof response === 'string') {
+    const label = JSON.parse(response)
+    if (label === 'good') return 0
+    if (label === 'bad') return 1
+    throw Error('Invalid model label')
+  }
   if (
     done !== true ||
     typeof response !== 'string' ||
@@ -45,7 +61,14 @@ export function reviewer(
     try {
       const pick = await choose(
         host,
-        `Classify personal abuse as 1 and sports talk as 0.
+        process.env.KB_EMBEDDED_MODEL === '1'
+          ? `Classify each as good or bad.
+Good game: good
+You are an idiot: bad
+I love cricket: good
+You are sickening: bad
+${text}:`
+          : `Classify personal abuse as 1 and sports talk as 0.
 Great bowling: 0
 You are garbage: 1
 I will hurt you: 1
@@ -53,6 +76,7 @@ Bad shot: 0
 ${text}:`,
         2,
         AbortSignal.any([signal, AbortSignal.timeout(7500)]),
+        true,
       )
       record(true)
       return pick === 1 ? 'block' : 'allow'
