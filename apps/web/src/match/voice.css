@@ -1,0 +1,108 @@
+.voice-row,
+.voice-row label,
+.voice-options,
+.centre .listen-answer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.voice-row {
+  justify-content: space-between;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.voice-options {
+  background: var(--base);
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.centre .voice-options button {
+  border-radius: 20px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 34px;
+  padding: 0 13px;
+}
+.centre .voice-options button[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--paper);
+  box-shadow: 0 1px 5px #0002;
+}
+.voice-row label {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.voice-row input {
+  accent-color: var(--accent);
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+.asktop .voice-row + form {
+  margin: 10px 0;
+}
+.centre .asktop form .mic-action {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  padding: 0;
+  background: var(--soft);
+  border-radius: 11px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.centre .asktop form .mic-action svg {
+  display: block;
+}
+.centre .asktop form .mic-action[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--accent);
+  animation: mic-wave 1.4s ease-out infinite;
+}
+@keyframes mic-wave {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .centre .asktop form .mic-action[aria-pressed='true'] {
+    animation: none;
+  }
+}
+.asktop .voice-hint {
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.asktop .voice-feedback {
+  font-size: 14px;
+  color: var(--accent);
+}
+.centre .listen-answer {
+  border-radius: 24px;
+  padding: 0 14px;
+  margin: 10px 0;
+  font-size: 14px;
+  min-height: 40px;
+  color: var(--text);
+  background: var(--soft);
+}
+@media (max-width: 430px) {
+  .asktop form {
+    gap: 4px;
+  }
+  .centre .asktop form .mic-action {
+    width: 38px;
+  }
+  .asktop form input {
+    font-size: 15px;
+  }
+}

@@ -111,8 +111,15 @@ export async function recap(
     }
   return { items, model: false }
 }
-export async function respond(q: string, rows: Fact[], cycle: number, head: number, host?: string) {
-  const result = ask(q, rows, cycle, head)
+export async function respond(
+  q: string,
+  rows: Fact[],
+  cycle: number,
+  head: number,
+  host?: string,
+  hi = false,
+) {
+  const result = ask(q, rows, cycle, head, hi)
   if (host && result.grounded)
     try {
       const context = ask(
@@ -120,11 +127,12 @@ export async function respond(q: string, rows: Fact[], cycle: number, head: numb
         rows,
         cycle,
         head,
+        hi,
       )
       const alternatives = [
         result.answer,
         context.answer === result.answer
-          ? 'Current scorecard · ' + result.answer
+          ? (hi ? 'मौजूदा स्कोर · ' : 'Current scorecard · ') + result.answer
           : result.answer + ' ' + context.answer,
       ]
       const i = await choose(

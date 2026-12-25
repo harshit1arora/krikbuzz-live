@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles, ArrowUp, BookOpen } from 'lucide-react'
+import { Sparkles, ArrowUp, BookOpen, Mic, Square, Volume2 } from 'lucide-react'
 import { answer, inningsSummary, type Answer } from '@krikbuzz/shared'
 import { authorized, api, HttpError } from '../session'
 import { type Ball, pageSchema, summary, total } from './model'
 import type { AuthProps } from './Game'
 import './ask.css'
+import { useVoice, type Language } from './voice'
+import './voice.css'
 
 type Props = AuthProps & {
   cycle: number
@@ -74,10 +76,12 @@ const suggestions = [
   'Run rate',
 ]
 export default function Ask({ session, setSession, cycle, archived, id, events, balls }: Props) {
+  const voice = useVoice(change, archived)
+  const { hi, lang, listening } = voice
   const base = 'matches/' + id + '/'
   const key = 'kb:ask:' + id
   const [question, edit] = useState(() => sessionStorage.getItem(key) ?? '')
-  const [last, show] = useState<{ question: string; value: Answer }>()
+  const [last, show] = useState<{ question: string; value: Answer; lang: Language }>()
   const [busy, wait] = useState(false)
   const [problem, report] = useState('')
   const [records, save] = useState<ReturnType<typeof inningsSummary.parse>[]>([])
@@ -121,25 +125,35 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
     else sessionStorage.removeItem(key)
   }
   async function submit() {
-    if (busy || archived) return
+    if (busy || archived || listening) return
     if (!session) {
       sessionStorage.setItem('kb:play', 'ask:' + id)
       location.hash = 'account'
       return
     }
     if (!question.trim()) return
+    const read = voice.automatic || voice.dictated
+    voice.reset()
     wait(true)
     report('')
     try {
-      const response = await authorized(session, base + 'ask', { question }, 'POST')
+      const response = await authorized(session, base + 'ask', { question, language: lang }, 'POST')
       if (!alive.current) return
       if (response.session.token !== session.token) setSession(response.session)
-      show({ question, value: answer.parse(response.result) })
+      const value = answer.parse(response.result)
+      show({ question, value, lang })
+      if (read) voice.play(value.answer, lang)
       change('')
     } catch (e) {
       if (!alive.current) return
       if (e instanceof HttpError && e.status === 401) setSession(null)
-      report(e instanceof HttpError ? e.message : 'Could not reach the match. Please retry.')
+      report(
+        hi
+          ? 'जवाब नहीं मिल सका। थोड़ी देर में फिर कोशिश करें।'
+          : e instanceof HttpError
+            ? e.message
+            : 'Could not reach the match. Please retry.',
+      )
     } finally {
       wait(false)
     }
@@ -150,41 +164,134 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
     <div className="sheet askbox">
       <div className="asktop">
         <h2>
-          <Sparkles size={23} /> Ask Krikbuzz
+          <Sparkles size={23} /> {hi ? 'क्रिकबज़ से पूछें' : 'Ask Krikbuzz'}
         </h2>
         <p>
           {archived
             ? 'Viewing the previous result. Return to live to ask a question.'
-            : 'Ask about this match. Check the deliveries behind each answer.'}
+            : hi
+              ? 'इस मैच के बारे में पूछें। हर जवाब के साथ संबंधित गेंदें देखें।'
+              : 'Ask about this match. Check the deliveries behind each answer.'}
         </p>
         {!archived && (
           <>
+            <div className="voice-row">
+              <div className="voice-options" role="group" aria-label="Answer language">
+                {(['en', 'hi'] as const).map((l) => (
+                  <button
+                    key={l}
+                    lang={l}
+                    aria-pressed={lang === l}
+                    disabled={busy}
+                    onClick={() => voice.switchLanguage(l)}
+                  >
+                    {l === 'hi' ? 'हिन्दी' : 'English'}
+                  </button>
+                ))}
+              </div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={voice.automatic || voice.dictated}
+                  disabled={busy}
+                  onChange={(e) => {
+                    voice.auto(e.target.checked)
+                  }}
+                />
+                {hi ? 'जवाब सुनाएँ' : 'Read aloud'}
+              </label>
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 void submit()
               }}
             >
+              {voice.available && (
+                <button
+                  className="mic-action"
+                  type="button"
+                  aria-label={
+                    listening
+                      ? hi
+                        ? 'सुनना बंद करें'
+                        : 'Stop listening'
+                      : hi
+                        ? 'सवाल बोलें'
+                        : 'Speak question'
+                  }
+                  aria-pressed={listening}
+                  disabled={busy}
+                  onClick={voice.toggle}
+                >
+                  {listening ? <Square /> : <Mic />}
+                </button>
+              )}
               <input
                 ref={input}
-                aria-label="Ask about this match"
-                placeholder="How many runs in over 1?"
+                lang={lang}
+                aria-label={hi ? 'मैच के बारे में पूछें' : 'Ask about this match'}
+                placeholder={
+                  listening
+                    ? hi
+                      ? 'सुन रहे हैं…'
+                      : 'Listening…'
+                    : hi
+                      ? 'स्कोर क्या है?'
+                      : 'What’s the score?'
+                }
                 maxLength={280}
-                readOnly={busy}
-                value={question}
+                readOnly={busy || listening}
+                value={listening ? voice.partial : question}
                 onChange={(e) => change(e.target.value)}
               />
-              <button disabled={busy || session === undefined || (!!session && !question.trim())}>
-                {busy ? 'Checking…' : session ? 'Ask' : 'Sign in'}
+              <button
+                disabled={
+                  busy || listening || session === undefined || (!!session && !question.trim())
+                }
+              >
+                {hi
+                  ? busy
+                    ? 'जाँच…'
+                    : session
+                      ? 'पूछें'
+                      : 'लॉग इन'
+                  : busy
+                    ? 'Checking…'
+                    : session
+                      ? 'Ask'
+                      : 'Sign in'}
                 <ArrowUp size={17} />
               </button>
             </form>
+            <p className="voice-hint">
+              {voice.available
+                ? hi
+                  ? 'बोलने के लिए माइक दबाएँ। आपका ब्राउज़र आवाज़ अपनी सेवा पर भेज सकता है।'
+                  : 'Tap the mic to dictate. Your browser may send audio to its speech service.'
+                : hi
+                  ? 'इस ब्राउज़र में आवाज़ की सुविधा नहीं है। सवाल लिखें।'
+                  : 'Voice input unavailable in this browser. Type your question instead.'}
+            </p>
+            <div role="status" className="voice-feedback">
+              {listening ? (hi ? 'सुन रहे हैं…' : 'Listening…') : voice.message}
+            </div>
             <div className="examples">
-              {suggestions.map((text) => (
+              {(hi
+                ? [
+                    'सबसे ज्यादा रन किसने बनाए?',
+                    'पिछली तीन गेंदें',
+                    'कितनी बाउंड्री लगीं?',
+                    'विकेट किसने लिए?',
+                    'रन रेट',
+                  ]
+                : suggestions
+              ).map((text) => (
                 <button
                   key={text}
                   disabled={busy}
                   onClick={() => {
+                    voice.reset()
                     change(text)
                     input.current?.focus()
                   }}
@@ -204,7 +311,15 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
             Innings {result.innings} · Through #{result.lastSeq}
           </small>
           <h3>{last.question}</h3>
-          <p>{result.answer}</p>
+          <p lang={last.lang}>{result.answer}</p>
+          <button
+            className="listen-answer"
+            disabled={listening || busy}
+            onClick={() => (voice.speaking ? voice.stop() : voice.play(result.answer, last.lang))}
+          >
+            {voice.speaking ? <Square /> : <Volume2 />}
+            {voice.speaking ? (hi ? 'रोकें' : 'Stop audio') : hi ? 'जवाब सुनें' : 'Listen to answer'}
+          </button>
           {result.sources.map(([start, end]) => (
             <Evidence
               key={start + '-' + end}

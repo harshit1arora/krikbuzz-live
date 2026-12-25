@@ -1,3 +1,4 @@
+import { intent, teamHindi, hindiBall } from './language'
 import type { Score, Delivery } from './cricket/engine'
 import type { Answer, Highlight } from '@krikbuzz/shared'
 import type { Pool, PoolClient } from 'pg'
@@ -97,8 +98,14 @@ export const normalize = (q: string) =>
     .replace(/[?.!]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-export function ask(question: string, rows: Fact[], cycle: number, lastSeq: number): Answer {
-  let q = normalize(question)
+export function ask(
+  question: string,
+  rows: Fact[],
+  cycle: number,
+  lastSeq: number,
+  hi = false,
+): Answer {
+  let q = intent(normalize(question))
   const first = /\b(india|india's|ind|first innings|1st innings)\b/.test(q)
   const second = /\b(australia|australia's|aus|second innings|2nd innings)\b/.test(q)
   const innings = first
@@ -111,9 +118,22 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
   const base = { cycle, lastSeq, innings }
   const no = (
     answer = 'I can only verify this match. Try the score, top scorer or a recorded over.',
-  ): Answer => ({ ...base, answer, grounded: false, sources: [] })
+  ): Answer => ({
+    ...base,
+    answer: hi
+      ? ({
+          'No recorded deliveries for that innings yet.': 'इस पारी में अभी कोई गेंद दर्ज नहीं हुई है।',
+          'No wickets have fallen in that innings.': 'इस पारी में कोई विकेट नहीं गिरा है।',
+          'That over is not recorded yet.': 'यह ओवर अभी दर्ज नहीं हुआ है।',
+          'There are fewer recorded deliveries than requested.': 'इतनी गेंदें अभी दर्ज नहीं हुई हैं।',
+        }[answer] ?? 'मैच के रिकॉर्ड से इसकी पुष्टि नहीं हो सकती। स्कोर, रन रेट या किसी ओवर के बारे में पूछें।')
+      : answer,
+    grounded: false,
+    sources: [],
+  })
   if (first && second) return no()
   if (!s) return no('No recorded deliveries for that innings yet.')
+  const team = teamHindi(s.batting)
   const yes = (answer: string, source = list): Answer => ({
     ...base,
     grounded: true,
@@ -136,28 +156,52 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
       q,
     )
   )
-    return yes(total(s) + '.')
+    return yes(
+      hi
+        ? `${team} ने ${Math.floor(s.legal_balls / 6)} ओवर और ${s.legal_balls % 6} गेंद में ${s.wickets} विकेट पर ${s.runs} रन बनाए हैं।`
+        : total(s) + '.',
+    )
   if (
     /^(top (?:run )?scorer|highest (?:run )?scorer|leading (?:run )?scorer|who scored (?:the )?most runs|who has (?:the )?most runs|who is leading with the bat|who top scored|top batter)$/.test(
       q,
     )
-  )
-    return yes(leading(s))
+  ) {
+    const max = Math.max(...s.batters.map((b) => b.runs))
+    return yes(
+      hi
+        ? max
+          ? `सबसे ज़्यादा रन ${s.batters
+              .filter((b) => b.runs === max)
+              .map((b) => b.name)
+              .join(', ')} ने बनाए, ${max} रन।`
+          : 'किसी बल्लेबाज़ ने अभी रन नहीं बनाए हैं।'
+        : leading(s),
+    )
+  }
   if (/^(?:current |scoring )?(?:run rate|rate|crr)$/.test(q))
     return s.legal_balls
-      ? yes(s.batting + ' run rate: ' + s.runRate.toFixed(2) + ' per over.')
+      ? yes(
+          hi
+            ? `${team} का रन रेट ${s.runRate.toFixed(2)} रन प्रति ओवर है।`
+            : s.batting + ' run rate: ' + s.runRate.toFixed(2) + ' per over.',
+        )
       : no()
   if (/^(required run rate|required rate|rrr|runs needed|target|how many runs needed)$/.test(q))
     return s.target !== null
       ? yes(
-          'Target ' +
-            s.target +
-            '. ' +
-            s.needed +
-            ' needed from ' +
-            s.remaining +
-            (s.remaining === 1 ? ' ball.' : ' balls.') +
-            (s.requiredRate !== null ? ' Required rate: ' + s.requiredRate.toFixed(2) + '.' : ''),
+          hi
+            ? `लक्ष्य ${s.target} रन है। ${s.remaining} गेंदों में ${s.needed} रन चाहिए।` +
+                (s.requiredRate !== null ? ` आवश्यक रन रेट ${s.requiredRate.toFixed(2)} है।` : '')
+            : 'Target ' +
+                s.target +
+                '. ' +
+                s.needed +
+                ' needed from ' +
+                s.remaining +
+                (s.remaining === 1 ? ' ball.' : ' balls.') +
+                (s.requiredRate !== null
+                  ? ' Required rate: ' + s.requiredRate.toFixed(2) + '.'
+                  : ''),
         )
       : no()
   if (
@@ -165,7 +209,11 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
       q,
     )
   )
-    return yes(s.batting + ' lost ' + s.wickets + ' wicket' + (s.wickets === 1 ? '' : 's') + '.')
+    return yes(
+      hi
+        ? `${team} के ${s.wickets} विकेट गिरे हैं।`
+        : s.batting + ' lost ' + s.wickets + ' wicket' + (s.wickets === 1 ? '' : 's') + '.',
+    )
   if (
     /^(?:who (?:took|has|got) (?:the )?(?:most )?wickets|(?:leading |top )?wicket[ -]?takers?|best bowler|most wickets)$/.test(
       q,
@@ -173,20 +221,30 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
   ) {
     const bowlers = s.bowlers.filter((x) => x.wickets).sort((a, b) => b.wickets - a.wickets)
     return yes(
-      bowlers.length
-        ? bowlers.map((b) => b.name + ' ' + b.wickets).join(', ') + ' (bowling wickets).'
-        : 'No wickets credited to bowlers.',
+      hi
+        ? bowlers.length
+          ? bowlers.map((b) => b.name + ' ने ' + b.wickets + ' विकेट लिए।').join(' ')
+          : 'किसी गेंदबाज़ को विकेट नहीं मिला है।'
+        : bowlers.length
+          ? bowlers.map((b) => b.name + ' ' + b.wickets).join(', ') + ' (bowling wickets).'
+          : 'No wickets credited to bowlers.',
     )
   }
   if (
     /^(?:how many |total )?(?:boundaries|fours|sixes|4s|6s|boundary count|fours and sixes)$/.test(q)
   ) {
     const n = (v: number) => list.filter((x) => x.bat_runs === v).length
-    return yes(n(4) + n(6) + ' boundaries (' + n(4) + ' fours, ' + n(6) + ' sixes).')
+    return yes(
+      hi
+        ? `कुल ${n(4) + n(6)} बाउंड्री लगीं, ${n(4)} चौके और ${n(6)} छक्के।`
+        : n(4) + n(6) + ' boundaries (' + n(4) + ' fours, ' + n(6) + ' sixes).',
+    )
   }
   if (/^(who took (the )?last wicket|last wicket|who got out last)$/.test(q)) {
     const out = [...list].reverse().find((b) => b.wicket)
-    return out ? yes(commentary(out).at(-1)!, [out]) : no('No wickets have fallen in that innings.')
+    return out
+      ? yes(hi ? hindiBall(out) : commentary(out).at(-1)!, [out])
+      : no('No wickets have fallen in that innings.')
   }
   const over = q.match(
     /^(?:(?:how many runs|runs|total|what happened) (?:in |from )?(?:the )?)?over ([1-5])(?: total| runs)?$/,
@@ -198,11 +256,13 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
     const parts = list.filter((b) => b.over === n)
     return parts.length
       ? yes(
-          'Over ' +
-            n +
-            ' produced ' +
-            runs(sum(parts)) +
-            (n === s.lastOver && !s.complete && s.legal_balls !== 6 * n ? ' so far.' : '.'),
+          hi
+            ? `ओवर ${n} में ${n === s.lastOver && !s.complete && s.legal_balls !== 6 * n ? 'अब तक ' : ''}${sum(parts)} रन बने।`
+            : 'Over ' +
+                n +
+                ' produced ' +
+                runs(sum(parts)) +
+                (n === s.lastOver && !s.complete && s.legal_balls !== 6 * n ? ' so far.' : '.'),
           parts,
         )
       : no('That over is not recorded yet.')
@@ -214,7 +274,10 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
     const count = Number(recent[1] ?? (recent[2]!.endsWith('s') ? 6 : 1))
     if (count > list.length) return no('There are fewer recorded deliveries than requested.')
     const part = list.slice(-count)
-    return yes(part.map((b) => '#' + b.seq + ' ' + commentary(b).at(-1)).join(' '), part)
+    return yes(
+      part.map((b) => (hi ? hindiBall(b) : '#' + b.seq + ' ' + commentary(b).at(-1))).join(' '),
+      part,
+    )
   }
   for (const b of [...s.batters, ...s.bowlers]) {
     for (const name of [
@@ -241,20 +304,26 @@ export function ask(question: string, rows: Fact[], cycle: number, lastSeq: numb
       if ('balls' in b) {
         if (q.includes('wickets') || !list.some((x) => x.batter === b.name)) return no()
         return yes(
-          b.name +
-            ' scored ' +
-            runs(b.runs) +
-            ' from ' +
-            b.balls +
-            ' balls (' +
-            b.fours +
-            ' fours, ' +
-            b.sixes +
-            ' sixes).',
+          hi
+            ? `${b.name} ने ${b.balls} गेंदों में ${b.runs} रन बनाए, ${b.fours} चौके और ${b.sixes} छक्के।`
+            : b.name +
+                ' scored ' +
+                runs(b.runs) +
+                ' from ' +
+                b.balls +
+                ' balls (' +
+                b.fours +
+                ' fours, ' +
+                b.sixes +
+                ' sixes).',
         )
       }
       if (q.includes('runs') || !list.some((x) => x.bowler === b.name)) return no()
-      return yes(b.name + ' took ' + b.wickets + ' wickets for ' + runs(b.runs) + '.')
+      return yes(
+        hi
+          ? `${b.name} ने ${b.runs} रन देकर ${b.wickets} विकेट लिए।`
+          : b.name + ' took ' + b.wickets + ' wickets for ' + runs(b.runs) + '.',
+      )
     }
   }
   return no()

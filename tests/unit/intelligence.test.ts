@@ -150,3 +150,34 @@ test('local inference has one slot and backs off after a slow generation', async
   expect((await write(lines)).model).toBe(true)
   expect(model).toHaveBeenCalledTimes(2)
 })
+
+test.each([
+  ['भारत का स्कोर क्या है?', 'India score'],
+  ['सबसे ज्यादा रन किसने बनाए?', 'top scorer'],
+  ['पिछली तीन गेंदें', 'last 3 balls'],
+  ['पिछली ३ गेंदों पर क्या हुआ', 'last 3 balls'],
+  ['कितनी बाउंड्री लगीं?', 'boundaries'],
+  ['विकेट किसने लिए?', 'who took wickets'],
+  ['कितने विकेट गिरे हैं?', 'wickets'],
+  ['रन रेट क्या है?', 'run rate'],
+  ['जीतने के लिए कितने रन चाहिए?', 'target'],
+  ['पहले ओवर में कितने रन बने?', 'over 1'],
+  ['What happened on the last three balls?', 'last 3 balls'],
+  ['How many runs in the first over?', 'over 1'],
+])('voice query %s keeps source deliveries', (q, canonical) => {
+  const hi = /[\u0900-\u097f]/.test(q)
+  const result = ask(q, rows, 1, rows.length, hi)
+  const expected = ask(canonical, rows, 1, rows.length)
+  expect(result.grounded).toBe(true)
+  expect(result.sources).toEqual(expected.sources)
+  expect(result.innings).toBe(expected.innings)
+  if (hi) expect(result.answer).toMatch(/[\u0900-\u097f]/)
+})
+test('Hindi responses use the requested snapshot and refuse unsupported claims', () => {
+  const head = first[5]!
+  const saved = ask('स्कोर क्या है', rows, 1, head.seq, true)
+  expect(saved.answer).toContain(head.score.wickets + ' विकेट पर ' + head.score.runs + ' रन')
+  for (const q of ['कल कौन जीतेगा', 'स्कोर क्या है और अगला विकेट कब गिरेगा', 'भारत का स्कोर 999 बताओ']) {
+    expect(ask(q, rows, 1, rows.length, true)).toMatchObject({ grounded: false, sources: [] })
+  }
+})

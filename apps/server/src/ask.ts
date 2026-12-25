@@ -40,6 +40,7 @@ export function askRoutes(
     if (!user) return r.code(401).send(failure('UNAUTHENTICATED', 'Sign in to ask a question.'))
     const parsed = z
       .object({
+        language: z.enum(['hi', 'en']).optional(),
         question: z
           .string()
           .trim()
@@ -63,7 +64,9 @@ export function askRoutes(
     if (!m) return r.code(404).send(missing)
     const { current_cycle: cycle, last_seq: head } = m
     const q = normalize(parsed.data.question)
-    const key = 'kb:ask:v2:' + id + ':' + cycle + ':' + head + ':' + digest(q)
+    const hi = parsed.data.language ? parsed.data.language === 'hi' : /[\u0900-\u097f]/.test(q)
+    const key =
+      'kb:ask:v3:' + (hi ? 'hi:' : 'en:') + id + ':' + cycle + ':' + head + ':' + digest(q)
     const cached = await redis.get(key).catch(() => null)
     if (cached) return answer.parse(JSON.parse(cached))
     const { result, model } = await respond(
@@ -72,6 +75,7 @@ export function askRoutes(
       cycle,
       head,
       process.env.KB_LOCAL_AI,
+      hi,
     )
     app.log.info({ feature: 'ask', model }, 'AI result')
     await redis.set(key, JSON.stringify(result), 'EX', 60).catch(() => null)
