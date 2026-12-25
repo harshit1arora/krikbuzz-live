@@ -5,6 +5,19 @@ import type { Redis } from 'ioredis'
 import { Room, bound, parseCursor } from './room'
 import { bus } from './bus'
 import { readAccess } from '../security'
+// Some managed gateways lose a close frame sent in the upgrade packet.
+// Confirm that the downstream client has received the handshake first.
+function rejectConnection(ws: WebSocket, code: number, reason: string) {
+  if (ws.readyState !== WebSocket.OPEN) return
+  const timer = setTimeout(() => ws.close(code, reason), 1000)
+  timer.unref()
+  ws.once('close', () => clearTimeout(timer))
+  ws.once('pong', () => {
+    clearTimeout(timer)
+    ws.close(code, reason)
+  })
+  ws.ping()
+}
 export function hub(
   app: FastifyInstance,
   pool: Pool,
@@ -25,17 +38,17 @@ export function hub(
     ws.on('error', () => ws.terminate())
     const query = new URL(req.url || '/ws', 'http://local').searchParams
     if (req.headers.origin && !origins.includes(req.headers.origin)) {
-      ws.close(4403, 'Origin denied')
+      rejectConnection(ws, 4403, 'Origin denied')
       return
     }
     const room = rooms.get(query.get('matchId') || '')
     if (!room) {
-      ws.close(4404, 'Unknown match')
+      rejectConnection(ws, 4404, 'Unknown match')
       return
     }
     const since = parseCursor(query.get('since'))
     if (Number.isNaN(since)) {
-      ws.close(4400, 'Invalid cursor')
+      rejectConnection(ws, 4400, 'Invalid cursor')
       return
     }
     const state = { seen: Date.now(), ping: Date.now() }
@@ -68,7 +81,7 @@ export function hub(
             )
           ).rowCount
         ) {
-          ws.close(4401, 'Invalid session')
+          rejectConnection(ws, 4401, 'Invalid session')
           return
         }
       }

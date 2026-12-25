@@ -6,7 +6,7 @@ import { history } from '../cricket/routes'
 import type { Match } from '../cricket/store'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { hostname } from 'node:os'
-export const nodeId = hostname()
+export const nodeId = hostname() + '-' + process.pid
 export const replayLimit = 2000
 const capacity = 500
 type Row = Awaited<ReturnType<typeof history>>[number]
