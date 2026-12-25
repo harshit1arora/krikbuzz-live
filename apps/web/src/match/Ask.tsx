@@ -16,11 +16,13 @@ type Props = AuthProps & {
   balls: Ball[]
 }
 function Evidence({
+  hi,
   start,
   end,
   cycle,
   id,
 }: {
+  hi: boolean
   start: number
   end: number
   cycle: number
@@ -53,15 +55,35 @@ function Evidence({
         if (e.currentTarget.open) void open()
       }}
     >
-      <summary>{start === end ? 'Delivery #' + start : 'Deliveries #' + start + '–' + end}</summary>
+      <summary>
+        {hi
+          ? start === end
+            ? 'गेंद #' + start
+            : 'गेंदें #' + start + '–' + end
+          : start === end
+            ? 'Delivery #' + start
+            : 'Deliveries #' + start + '–' + end}
+      </summary>
       <div>
-        {loading}
+        {hi && loading
+          ? loading === 'Loading…'
+            ? 'लोड हो रहा है…'
+            : 'जानकारी उपलब्ध नहीं है। फिर से खोलें।'
+          : loading}
         {rows.map((b) => (
           <p key={b.seq}>
             <b>
               #{b.seq} · {total(b.score)}
             </b>{' '}
-            {b.bowler} to {b.batter} · {summary(b)}
+            {hi
+              ? b.bowler +
+                ' की गेंद पर ' +
+                b.batter +
+                ' · ' +
+                (b.wicket ? 'विकेट · ' : '') +
+                (b.bat_runs + b.extras) +
+                ' रन'
+              : b.bowler + ' to ' + b.batter + ' · ' + summary(b)}
           </p>
         ))}
       </div>
@@ -161,14 +183,16 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
   const result = last?.value
   const list = records.filter((x) => x.cycle === cycle)
   return (
-    <div className="sheet askbox">
+    <div className="sheet askbox" lang={lang}>
       <div className="asktop">
         <h2>
           <Sparkles size={23} /> {hi ? 'क्रिकबज़ से पूछें' : 'Ask Krikbuzz'}
         </h2>
         <p>
           {archived
-            ? 'Viewing the previous result. Return to live to ask a question.'
+            ? hi
+              ? 'पिछले मैच का नतीजा। सवाल पूछने के लिए लाइव मैच पर लौटें।'
+              : 'Viewing the previous result. Return to live to ask a question.'
             : hi
               ? 'इस मैच के बारे में पूछें। हर जवाब के साथ संबंधित गेंदें देखें।'
               : 'Ask about this match. Check the deliveries behind each answer.'}
@@ -307,8 +331,10 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
       {result && last && (
         <div className="reply" aria-live="polite">
           <small>
-            {result.cycle !== cycle || archived ? 'Previous match · ' : ''}Match {result.cycle} ·
-            Innings {result.innings} · Through #{result.lastSeq}
+            {result.cycle !== cycle || archived ? (hi ? 'पिछला मैच · ' : 'Previous match · ') : ''}
+            {hi
+              ? `मैच ${result.cycle} · पारी ${result.innings} · गेंद #${result.lastSeq} तक`
+              : `Match ${result.cycle} · Innings ${result.innings} · Through #${result.lastSeq}`}
           </small>
           <h3>{last.question}</h3>
           <p lang={last.lang}>{result.answer}</p>
@@ -322,6 +348,7 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
           </button>
           {result.sources.map(([start, end]) => (
             <Evidence
+              hi={hi}
               key={start + '-' + end}
               start={start}
               end={end}
@@ -333,20 +360,32 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
       )}
       <div className="recaps">
         <h2>
-          <BookOpen size={20} /> Innings highlights
+          <BookOpen size={20} /> {hi ? 'पारी की झलकियाँ' : 'Innings highlights'}
         </h2>
-        {error && <p>Highlights unavailable. Retrying shortly.</p>}
+        {error && (
+          <p>
+            {hi
+              ? 'झलकियाँ अभी उपलब्ध नहीं हैं। फिर कोशिश कर रहे हैं।'
+              : 'Highlights unavailable. Retrying shortly.'}
+          </p>
+        )}
         {!error && !list.length && (
           <p>
             {completed
-              ? 'Preparing the innings recap…'
-              : 'Three highlights will appear when the innings ends.'}
+              ? hi
+                ? 'पारी का सारांश बन रहा है…'
+                : 'Preparing the innings recap…'
+              : hi
+                ? 'पारी खत्म होने पर तीन झलकियाँ यहाँ दिखेंगी।'
+                : 'Three highlights will appear when the innings ends.'}
           </p>
         )}
         {list.map((r) => (
           <div key={r.innings}>
             <h3>
-              {r.innings === 1 ? 'India' : 'Australia'} · Innings {r.innings}
+              {hi
+                ? (r.innings === 1 ? 'भारत' : 'ऑस्ट्रेलिया') + ' · पारी ' + r.innings + ' (अंग्रेज़ी में)'
+                : (r.innings === 1 ? 'India' : 'Australia') + ' · Innings ' + r.innings}
             </h3>
             {r.highlights.map((h, i) => (
               <div className="moment" key={i}>
@@ -355,6 +394,7 @@ export default function Ask({ session, setSession, cycle, archived, id, events, 
                   {h.text}
                   {h.sources.map(([start, end]) => (
                     <Evidence
+                      hi={hi}
                       key={start + '-' + end}
                       start={start}
                       end={end}

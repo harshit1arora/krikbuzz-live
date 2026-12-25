@@ -1,16 +1,20 @@
-/* global document,window */
+/* global document,window,URL */
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const base = process.env.BASE_URL || 'http://127.0.0.1:4380'
 const browser = await chromium.launch({ channel: 'chrome', timeout: 100000 })
 try {
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true })
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    serviceWorkers: 'block',
+  })
   page.setDefaultTimeout(60000)
   const faults = []
   page.on('pageerror', (e) => faults.push(e.message))
   const requests = []
-  await page.route('**/api/auth/refresh', (r) =>
+  await page.route('**/api/auth/*', (r) =>
     r.fulfill({
       json: {
         user: {
@@ -40,6 +44,13 @@ try {
         grounded: true,
       },
     })
+  })
+  await page.route('**/api/matches/demo/**', async (r) => {
+    const path = new URL(r.request().url()).pathname
+    if (path.endsWith('/ask')) return r.fallback()
+    const headers = r.request().headers()
+    delete headers.authorization
+    return r.continue({ headers })
   })
   await page.addInitScript(() => {
     window.spoken = []
@@ -78,6 +89,7 @@ try {
       question,
     )
     assert.equal(await page.locator('.asktop form input').inputValue(), question)
+    assert(!/Sign in|लॉग इन/.test(await send.innerText()), 'Session not restored')
     await send.click()
     await page.waitForFunction((l) => window.spoken.at(-1)?.lang === l, language + '-IN')
     assert.deepEqual(requests.at(-1), { question, language })
