@@ -1,86 +1,124 @@
 # Krikbuzz Live
 
-[Phase 24 voice questions](docs/phase-24.md) · [Phase 23 wicket alerts](docs/phase-23.md) · [Phase 22 install and offline guide](docs/phase-22.md) · [Open Krikbuzz Live](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 21 hosting, backup and public test results](docs/phase-21.md)
+[Watch the live demo](https://krikbuzz-live-7mjd.onrender.com/#match) · [Create a fan account](https://krikbuzz-live-7mjd.onrender.com/#account) · [Service status](https://krikbuzz-live-7mjd.onrender.com/#status) · [Architecture and data model](ARCHITECTURE.md)
 
-The deployed app uses a claimed Neon Free database and a private SmolLM2 model packaged in the Render web service. Simulated deliveries have a 72-hour retention window with active-cycle and pending-work safeguards. Free hosting can sleep or hit usage limits. The Railway trial and claim instructions in older notes are historical.
+Follow India vs Australia in a looping, **simulated five-over match**. Watch each delivery, predict the next over, compare scores with other fans and ask a question in English or Hindi. Answers link back to the deliveries used.
 
-[Phase 19 local AI and measured delivery](docs/phase-19.md) covers commentary, Ask, chat moderation and innings recaps. Use `docker compose -f compose.yaml -f compose.ai.yaml up --build -d --wait` with Ollama and Qwen 2.5 0.5B Instruct. For the Windows mixed benchmark use `./tests/ai-isolated.ps1 -Mixed`.
+**Try it in a private window.** Open the demo, wait for the score to change, then open Scorecard. Switch to Ask and sign in to try “Who is the top scorer?” or “स्कोर क्या है?” Expand the delivery range under the answer. The free host can sleep, so the first visit may take time. The simulator targets one ball every three seconds while running.
 
-For the [Phase 18 realtime configuration and measured latency](docs/phase-18.md), run `docker compose -f compose.yaml -f compose.realtime.yaml up --build -d --wait`. This uses verified factual commentary by default to avoid local model contention.
+## Run locally
 
-Open the [new landing page](http://127.0.0.1:4380/) or go straight to the [live match](http://127.0.0.1:4380/#match). See [release, rollback and mobile QA](docs/release.md) for Phases 14 and 15.
-
-Phase 13 adds [isolated scale tests and measured capacity](docs/phase-13-results.md).
-
-Phase 12 adds the [admin console](docs/phase-12.md). Administrators can open [Operations](http://127.0.0.1:4380/#admin) or use the link in their profile.
-
-Phase 11 adds [interactive match analytics](docs/phase-11.md). Choose Analytics in a live match or the last result to compare innings and inspect individual deliveries.
-
-Phase 10 adds [Ask Krikbuzz, local commentary and sourced innings highlights](docs/phase-10.md). Open the Ask tab below the scoreboard.
-
-Phase 9 adds [live match chat and moderation](docs/phase-9.md). Open the Chat tab to read, sign in to post, or review messages as an administrator.
-
-Phase 8 adds [over predictions and a live leaderboard](docs/phase-8.md). Select a range below the score and sign in to lock your pick.
-
-Phase 7 adds the [match centre](docs/phase-7.md). [Watch the local demo](http://127.0.0.1:4380/), open [accounts](http://127.0.0.1:4380/#account) or inspect [system status](http://127.0.0.1:4380/#status). The client uses [Phase 6 streaming](docs/phase-6.md) and the [Phase 5 simulator](docs/phase-5.md).
-
-## Local stack
-
-With Docker Desktop running Linux containers and Compose v2 installed, run this from the folder containing compose.yaml.
-
-```sh
-docker compose up --build -d --wait
-```
-
-Open [the account screen](http://127.0.0.1:4380). The first build downloads dependencies. Nginx serves the production web build and distributes API calls between two Fastify processes. PostgreSQL starts before the one-shot migration container. The APIs and BullMQ worker wait for that migration. The migration container exiting with code 0 is normal.
-
-- Open the [system dashboard](http://127.0.0.1:4380/#status) or check the API at [health](http://127.0.0.1:4380/api/health) and [readiness](http://127.0.0.1:4380/api/ready).
-- Run `docker compose ps -a` to inspect services and `docker compose logs --tail 60` to investigate startup.
-- Run `docker compose down` to stop this project and retain named storage.
-- The stack uses loopback ports 4380, 55432 and 56379. Set WEB_PORT to move the web entry point. Use a dedicated development machine or isolated environment. Compose contains local-only credentials. Do not expose its ports publicly.
-
-## Local development
-
-Use a recent Node 22 LTS release (22.13 or later recommended) and npm 10. For local API and UI hot reload, stop the full stack first to free the UI port. Copy the example only on first setup. Preserve any existing local configuration.
+Install Git and Docker with Linux containers and Compose v2. Use Node.js 22.13+ and npm 10 for development and tests. The following commands use PowerShell 7.
 
 ```powershell
-npm ci
+git clone https://github.com/harshit1arora/krikbuzz-live.git
+cd krikbuzz-live
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up --build -d --wait
+docker compose ps -a
+Invoke-RestMethod http://127.0.0.1:4380/api/ready
+```
+
+Open [localhost](http://127.0.0.1:4380/#match). Expect `status` to be `ok` and `database`, `redis` and `worker` to be true. The migration container exits with code 0. Use `docker compose logs --tail 60 api worker migrate` if startup fails. Stop with `docker compose down` to retain named volumes.
+
+### Configuration
+
+[.env.example](.env.example) contains loopback development defaults. Keep real configuration in the ignored `.env` or the host’s secret store. The Compose stack injects its own internal database and Redis addresses.
+
+| Variable                         | Purpose                                                                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`, `REDIS_URL`      | Host-side Node processes use PostgreSQL on 55432 and Redis on 56379. Use an unpooled PostgreSQL connection for simulator leadership.               |
+| `HOST`, `PORT`, `WEB_PORT`       | API binds to 127.0.0.1 on 4300 for development. Compose exposes the gateway on 4380. Changing the web port also requires matching allowed origins. |
+| `LOG_LEVEL`                      | Defaults to `info`.                                                                                                                                |
+| `KB_LOCAL_AI`, `KB_DEDICATED_AI` | Optional Ollama base URL for Node or the Compose AI override, respectively.                                                                        |
+| `KB_SIM_RETENTION`               | Set to `72h` on the deployed worker for bounded simulation history. Local cleanup is off by default.                                               |
+
+For hot reload, stop the full stack so Vite can bind 4380. Keep the example environment file from the previous step.
+
+```powershell
+docker compose down
+npm ci
 docker compose up -d --wait db redis
 npm run db:migrate
 npm run dev
 ```
 
-Vite listens on 4380 and proxies /api to port 4300. The worker uses port 4301 internally for its health probe. Update both proxy and local environment when changing the API port. Production bundles go to apps/web/dist and dist. The root .env file is ignored by Git and Docker. No third-party account or AI key is required.
+The default stack works without an AI account. For model-backed local testing, install Ollama, start its service, run `ollama pull qwen2.5:0.5b-instruct` and make sure Docker can reach it. Stop hot reload before running `docker compose -f compose.yaml -f compose.ai.yaml up --build -d --wait`. See [local inference](docs/phase-19.md) and [the deployed configuration](docs/phase-21.md).
+
+## Test logins
+
+| Role        | How to sign in                                                                                                                                                                                    | What to check                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Guest       | Open the live link without credentials.                                                                                                                                                           | Scoreboard, replay, commentary, scorecard and leaderboard.                                                                  |
+| Fan         | Choose **Create account**. Locally, use `fan@example.test`, name `Test Fan` and a new 8–128 character password. Log out and sign back in with that pair. On the public demo use a unique address. | Submit a prediction, post to chat and ask a question. A fan cannot control the simulator.                                   |
+| Local admin | With Compose running, run `./infrastructure/create-admin.ps1` in PowerShell 7. Enter `Test Admin`, `admin@example.test` and your own password at the prompts.                                     | Sign in at [Account](http://127.0.0.1:4380/#account), open [Operations](http://127.0.0.1:4380/#admin) and start `practice`. |
+
+These are example identities to create on first use. There is no shared production login. The admin script requires an unused email and cannot promote an existing fan. Never put a real password, bearer token or push subscription in an issue or commit.
+
+## Feature status
+
+| Area               | Status and verification                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M1 · Identity      | Implemented. Fan signup, login, rotating sessions and server-side admin checks.                                                                                                                                                      |
+| M2–M3 · Live match | Implemented. Legal-ball scoring, sequence numbers and ordered WebSocket recovery. See [performance and limits](#verification).                                                                                                       |
+| M4 · Predictions   | Implemented. One pick per fan and over. The first delivery locks the over. Correct, adjacent and other buckets earn 10, 3 and 0 points.                                                                                              |
+| M5 · Chat          | Implemented. Five messages per ten seconds, moderation, review and live fan-out. Classification can make mistakes.                                                                                                                   |
+| M6 · AI            | Implemented. Asynchronous commentary, match-scoped answers with sources and refusals. See [AI usage log](#ai-usage-log).                                                                                                             |
+| M7 · Experience    | Mobile layout, Stadium Night and light themes, keyboard controls, loading, empty, offline and error states.                                                                                                                          |
+| G1–G2              | Two API processes share Redis. A worker generates three highlights per completed innings. Both processes share one host in production.                                                                                               |
+| Bonus              | [Installable offline scorecard](docs/phase-22.md), [wicket notifications](docs/phase-23.md) and [voice questions](docs/phase-24.md). Push requires permission. Recognition and spoken playback depend on browser and device support. |
+
+## Required contract
+
+Use `demo` as `:id`. Send JSON and `Authorization: Bearer <token>` on authenticated requests. Signup and login return `token` and `user`.
+
+| Method and path                          | Access and request                                                                                                    |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                        | Public. Returns `{"status":"ok"}`.                                                                                    |
+| `POST /api/auth/signup`                  | Public. `{email,password,name}`                                                                                       |
+| `POST /api/auth/login`                   | Public. `{email,password}`                                                                                            |
+| `GET /api/matches`                       | Public. Includes `demo` and `practice`.                                                                               |
+| `GET /api/matches/:id/balls?since=<seq>` | Public. `balls` contains later deliveries in order. Continue with the last returned sequence while `hasMore` is true. |
+| `WS /ws?matchId=<id>&since=<seq>`        | Public. Use WSS over HTTPS. Ball frames carry `"type":"ball"` and integer `seq`.                                      |
+| `POST /api/matches/:id/predictions`      | Signed in. `{innings,over,bucket}` with `0-5`, `6-10` or `11+`.                                                       |
+| `GET /api/matches/:id/leaderboard`       | Public.                                                                                                               |
+| `POST /api/matches/:id/chat`             | Signed in. `{text}`. Moderated messages return 422 and rate limits return 429.                                        |
+| `POST /api/matches/:id/ask`              | Signed in. `{question}` returns `answer` plus grounding metadata. Optional `language` accepts `en` or `hi`.           |
+| `POST /api/matches/:id/simulate`         | Admin only. Try `{"action":"start","speed":3}` on `practice`.                                                         |
+
+The [Ask tool reference](ARCHITECTURE.md#ask-tool-reference) lists the exact brief names and how the implementation resolves them.
 
 ## Verification
 
-Use a dedicated local test database and queue. For integration tests, start the full stack first and copy .env.example to .env as above. The tests use the same loopback database and Redis ports. They roll back database fixtures and send a timestamp-only job to the foundation queue.
+Use an isolated local database and Redis instance. Run from the repo root with the Compose stack running. Wait for at least ten deliveries before the replay test.
 
-| Command                  | Coverage                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| npm run check            | Formatting, lint, unit and HTTP contracts, strict TypeScript, web/API/worker production build            |
-| npm run test:integration | Identity contracts, session races, PostgreSQL constraints, Redis and a job handled by the running worker |
-| npm run smoke            | HTML, liveness and readiness through the gateway                                                         |
-| npm run format           | Apply formatting before review                                                                           |
-| npm run db:generate      | Generate migration SQL from schema changes for review                                                    |
-| npm run db:migrate       | Apply pending migrations once                                                                            |
-| npm run stack            | Compose build and startup                                                                                |
+```powershell
+npm ci
+npm run check
+npm run test:integration
+npm run smoke
+node tests/replay-burst.mjs
+node tests/load.mjs 50 120 --balanced
+```
 
-## Ownership
+- `npm run check` runs formatting, lint, unit and contract tests, type checking and production builds. On low-memory machines use `npx vitest run tests/unit tests/contract --maxWorkers=1 --minWorkers=1 --testTimeout=90000` for the test stage.
+- Set `$env:BASE_URL = 'https://krikbuzz-live-7mjd.onrender.com'` for the public smoke, replay and load scripts. Clear it with `Remove-Item Env:BASE_URL` before local checks. The load test compares stored event times with the client clock. Use a synchronized clock.
+- December 25, 2026 · Phase 24 verification passed 114 unit and contract tests in serial. The optional live Ollama test was skipped. Mobile voice automation used simulated speech and API responses. A fresh incognito Chrome context opened the public match, received consecutive balls 2259–2261 and displayed the scorecard without authentication.
+- Public test on December 25, 2026 · `node tests/load.mjs 50 120 --balanced` connected 25 clients to each API process. All 50 received every ball from 2265 through 2304. Across 2,000 deliveries the median was 572 ms, p99 was 614 ms and the maximum was 936 ms.
+- See [Phase 21 measurements](docs/phase-21.md) for an earlier 50-client run and [scaling experiments](docs/phase-13-results.md) for capacity limits. These measurements apply to the tested windows.
 
-- apps/web owns React, Vite and Tailwind presentation.
-- apps/server owns WebSocket rooms, Redis wakeups, Fastify, redacted JSON logging, service probes and the HTTP error envelope.
-- apps/worker processes validated probe jobs with bounded concurrency and refreshes a 15-second Redis heartbeat every five seconds.
-- packages/config validates settings at startup. packages/shared defines Zod wire contracts and queue identifiers.
-- packages/ui provides colour tokens, typography and the browser preference. packages/database owns Drizzle schema and migrations.
-- infrastructure contains the multi-stage container build, server bundling and Nginx routing.
-- The GitHub Actions workflow runs verification on pushes and pull requests. No deployment target or credentials are configured.
+## AI usage log
 
-## Operational boundaries
+| Work                      | AI involvement                                                                                                                                                      | Checks and limits                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Design and implementation | OpenAI Codex assisted with planning, code generation, UI revisions, backend services, tests, deployment, troubleshooting and documentation across the phased build. | Git history, test sources and phase notes record the work. This log summarizes the assistance by task.                       |
+| Commentary and recaps     | Production runs SmolLM2 135M Instruct through Ollama. The worker selects from factual commentary and ranks highlights.                                              | The score commits first. Numbers come from stored deliveries. Deterministic candidates remain available if inference fails.  |
+| Ask the Match             | The facts engine resolves supported questions. The model can select an answer style using verified alternatives.                                                    | Source ranges, cycle and sequence travel with the answer. Unknown questions receive a refusal. The model cannot execute SQL. |
+| Moderation                | Rules run first. The configured model classifies remaining chat.                                                                                                    | Blocked and held messages stay out of public chat. Admin review covers uncertain cases.                                      |
+| Voice                     | Browser speech recognition transcribes a question for review. Device speech synthesis reads the answer.                                                             | The app submits text. The browser vendor may process audio.                                                                  |
 
-Liveness returns 200 independently of dependencies. Readiness reports 503 when the migrated database cannot be queried. Missing Redis or a stale worker heartbeat produces a degraded 200 so a future score feed can remain readable. The smoke check requires every service. No production capacity or availability target has been certified.
+## Project history
 
-The initial schema represents users, sessions, matches, cycles, innings, overs, players, rosters, deliveries, predictions, chat, summaries, outbox and audit. The engine precreates the next over and allocates ball sequences transactionally. Enforce first-delivery prediction locking when prediction submission is added. Preserve at least ten cycles and 2,000 deliveries before considering archival. No deletion jobs run in this phase.
+GitHub records [this repository](https://github.com/harshit1arora/krikbuzz-live) as created on December 25, 2026 at 19:35:06 IST (14:05:06 UTC). Changing visibility does not change the creation timestamp. The [commit history](https://github.com/harshit1arora/krikbuzz-live/commits/main/) preserves the original timeline.
 
-Keep the UI and database contracts under review as features land. Inspect generated SQL before applying it. Use a new forward migration after a migration has shipped. Never commit .env, data volumes or generated builds.
+For the walkthrough, trace a [committed ball, a reconnect and an Ask request](ARCHITECTURE.md). Review the implementation and AI assistance before making any personal authorship declaration.
