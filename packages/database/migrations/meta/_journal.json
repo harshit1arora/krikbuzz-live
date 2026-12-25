@@ -15,6 +15,13 @@
       "when": 1797853267334,
       "tag": "0001_fan_avatar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798212633535,
+      "tag": "0002_sleepy_sister_grimm",
+      "breakpoints": true
     }
   ]
 }

@@ -232,3 +232,18 @@ export const audit = pgTable(
   },
   (t) => [index('audit_match').on(t.matchId, t.createdAt)],
 )
+export const pushKeys = pgTable('push_keys', {
+  id: integer().primaryKey(),
+  publicKey: text('public_key').notNull(),
+  privateKey: text('private_key').notNull(),
+})
+export const pushDevices = pgTable('push_devices', {
+  endpoint: text().primaryKey(),
+  auth: text().notNull(),
+  p256dh: text().notNull(),
+  demo: boolean().notNull(),
+  practice: boolean().notNull(),
+  batting: text().notNull(),
+  silent: boolean().notNull(),
+  createdAt: created(),
+})

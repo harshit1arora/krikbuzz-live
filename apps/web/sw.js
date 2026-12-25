@@ -30,3 +30,40 @@ self.addEventListener('fetch', (event) => {
     caches.open(name).then(async (cache) => (await cache.match(key)) || self.fetch(request)),
   )
 })
+self.addEventListener('push', (event) => {
+  if (!event.data) return
+  const { match, seq, body, silent } = event.data.json()
+  if (
+    !['demo', 'practice'].includes(match) ||
+    !Number.isSafeInteger(seq) ||
+    typeof body !== 'string'
+  )
+    return
+  event.waitUntil(
+    self.registration.showNotification(
+      match === 'demo' ? 'Wicket · India vs Australia' : 'Wicket · Practice match',
+      {
+        body,
+        silent: !!silent,
+        tag: 'wicket-' + match + '-' + seq,
+        icon: '/icon-192.png',
+        data: { match },
+      },
+    ),
+  )
+})
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(
+    event.notification.data?.match === 'practice' ? '/#practice' : '/#match',
+    self.location.origin,
+  )
+  event.waitUntil(
+    (async () => {
+      const tabs = await self.clients.matchAll({ type: 'window' })
+      const open = tabs.find((tab) => tab.url === url.href)
+      if (open) return open.focus()
+      return self.clients.openWindow(url.href)
+    })(),
+  )
+})

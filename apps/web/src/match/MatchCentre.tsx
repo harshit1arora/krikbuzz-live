@@ -14,6 +14,7 @@ import {
   Check,
   Trophy,
 } from 'lucide-react'
+import WicketAlerts from './WicketAlerts'
 import Ask from './Ask'
 import Chat from './Chat'
 import Game, { type AuthProps } from './Game'
@@ -107,9 +108,12 @@ export default function MatchCentre({
   return (
     <main className="centre">
       <div className="fixture">
-        <button aria-label="Choose match" onClick={() => menu.current?.showModal()}>
-          India vs Australia <ChevronDown />
-        </button>
+        <div className="fixture-name">
+          <button aria-label="Choose match" onClick={() => menu.current?.showModal()}>
+            India vs Australia <ChevronDown />
+          </button>
+          <WicketAlerts match={id} />
+        </div>
         <span>{id === 'demo' ? 'Simulation' : 'Practice'} · 5 overs</span>
         {past ? (
           <button

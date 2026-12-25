@@ -6,6 +6,7 @@
   "dependencies": {
     "bullmq": "^5",
     "ioredis": "^5",
-    "pino": "^9"
+    "pino": "^9",
+    "web-push": "^3.6.7"
   }
 }

@@ -1,3 +1,4 @@
+import { startPush } from './push'
 import { pruneSimulation } from './retention'
 import { Queue, Worker } from 'bullmq'
 import type { Redis } from 'ioredis'
@@ -14,6 +15,7 @@ type Task = {
 }
 export function insights(url: string, connection: Redis, log: Logger) {
   const { pool } = connectDatabase(url)
+  const stopPush = startPush(pool, log)
   const host = process.env.KB_LOCAL_AI
   const write = verifiedWriter(
     host
@@ -144,6 +146,7 @@ export function insights(url: string, connection: Redis, log: Logger) {
   return async () => {
     clearInterval(cleanup)
     clearInterval(timer)
+    await stopPush()
     await worker.close()
     await queue.close()
     await pool.end()

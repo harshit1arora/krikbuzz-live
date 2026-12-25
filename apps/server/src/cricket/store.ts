@@ -141,6 +141,18 @@ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
     cycle,
     seq,
   ])
+  if (d.wicket) {
+    const player = players.find((p) => p.id === d.wicket?.dismissedPlayerId)
+    await c.query("insert into outbox(match_id,kind,payload) values ($1,'wicket',$2)", [
+      id,
+      {
+        cycle,
+        seq,
+        batting: score.batting,
+        body: `${player?.name ?? 'Batter'} ${d.wicket.kind} · ${score.batting} ${score.runs}/${score.wickets} (${score.overs} ov)`,
+      },
+    ])
+  }
   const event = { seq, cycle, innings: score.innings, over }
   await c.query(
     `INSERT INTO outbox(match_id,kind,payload) SELECT $1,kind,$2::jsonb FROM unnest($3::text[]) AS e(kind)`,

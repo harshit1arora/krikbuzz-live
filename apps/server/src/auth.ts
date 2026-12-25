@@ -1,3 +1,4 @@
+import { pushRoutes } from './push'
 import { operationsRoutes } from './operations'
 import { reviewer } from './ai'
 import { askRoutes } from './ask'
@@ -63,6 +64,7 @@ export async function authRoutes(app: FastifyInstance, opts: AuthOptions) {
       return r.code(403).send(failure('ORIGIN_DENIED', 'Request origin not allowed.'))
     }
   })
+  pushRoutes(app, opts)
   async function issue(r: FastifyReply, user: Account, sid: string, raw: string, expires: Date) {
     const remaining = Math.max(1, Math.floor((expires.getTime() - Date.now()) / 1000))
     const token = await signAccess(key, user, sid, Math.min(900, remaining))

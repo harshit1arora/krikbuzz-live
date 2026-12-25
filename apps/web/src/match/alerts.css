@@ -1,0 +1,91 @@
+.fixture-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.centre .fixture .wicket-bell {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.centre .fixture .wicket-bell:hover {
+  background: var(--soft);
+}
+.alerts h2 {
+  margin: 8px 0;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.alerts p,
+.alerts [role='status'] {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.alerts [role='status']:empty {
+  margin: 0;
+}
+.alerts fieldset {
+  padding: 0;
+  border: 0;
+  margin: 18px 0 0;
+  min-width: 0;
+}
+.alerts legend {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.alerts label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 50px;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.alerts input {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+.alerts select {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  padding: 7px;
+}
+.centre .fixture .alerts .save-alerts,
+.centre .fixture .alerts .stop-alerts {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  margin-top: 8px;
+  border-radius: 14px;
+}
+.centre .fixture .alerts .save-alerts {
+  background: var(--text);
+  color: var(--paper);
+}
+.centre .fixture .alerts .stop-alerts {
+  color: var(--muted);
+}
+.alerts button:disabled,
+.alerts fieldset:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 370px) {
+  .centre .fixture .fixture-name button:first-child {
+    font-size: 13px;
+  }
+  .fixture-name {
+    gap: 0;
+  }
+  .centre .fixture .wicket-bell {
+    width: 34px;
+  }
+}
