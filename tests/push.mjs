@@ -53,6 +53,23 @@ try {
     console.log('Provider subscription', saved)
     assert(saved)
   }
+  const shown = []
+  // Some headless Chrome builds immediately dismiss OS notifications. Observe
+  // successful native showNotification calls while all app windows are closed.
+  ctx.on('console', (msg) => {
+    if (msg.text().startsWith('kb-shown ')) shown.push(JSON.parse(msg.text().slice(9)))
+  })
+  await ctx.serviceWorkers()[0].evaluate(() => {
+    const reg = globalThis.registration
+    const show = reg.showNotification.bind(reg)
+    reg.showNotification = async (title, options) => {
+      await show(title, options)
+      console.log(
+        'kb-shown ' +
+          JSON.stringify({ tag: options.tag, silent: options.silent, match: options.data.match }),
+      )
+    }
+  })
   await p.close()
   assert(ctx.pages().every((tab) => !tab.url().startsWith(origin)))
   if (process.env.REAL_PUSH === '1') {
@@ -67,6 +84,7 @@ try {
     })
     await sleep(2500)
   }
+  console.log('Native notification calls', shown)
   p = await visit()
   const alerts = await p.evaluate(async () => {
     const notes = await (await navigator.serviceWorker.ready).getNotifications()
@@ -76,7 +94,11 @@ try {
     })
   })
   console.log('Notifications after closed-tab test', alerts)
-  assert(alerts.some((n) => n.silent && n.match === 'demo' && n.tag.startsWith('wicket-demo-')))
+  assert(
+    [...alerts, ...shown].some(
+      (n) => n.silent && n.match === 'demo' && n.tag.startsWith('wicket-demo-'),
+    ),
+  )
 } finally {
   try {
     const p = await ctx.newPage()
