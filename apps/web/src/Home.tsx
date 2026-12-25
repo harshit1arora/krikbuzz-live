@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useMatch } from './match/useMatch'
 import { ArrowUpRight, ArrowRight, AudioLines } from 'lucide-react'
-import { watchMatch, type StreamState } from './realtime'
+
 import { Tour } from './Tour'
 export function Home({ day }: { day: boolean }) {
-  const [stream, setStream] = useState<StreamState>({ status: 'Connecting', last: null })
-  useEffect(() => watchMatch('demo', setStream), [])
+  const { stream } = useMatch('demo')
   const s = stream.last?.score
   return (
     <main className="home">

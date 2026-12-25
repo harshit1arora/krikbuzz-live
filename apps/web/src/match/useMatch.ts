@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { offlineUnavailable } from '../pwa'
+import { cachedHistory, remember } from './cache'
 import { watchMatch, type StreamState } from '../realtime'
 import { type Ball, scoreSchema, ballSchema, pageSchema, merge, isBig } from './model'
 export function useMatch(id: 'demo' | 'practice') {
@@ -6,6 +8,15 @@ export function useMatch(id: 'demo' | 'practice') {
   const [stream, update] = useState<StreamState>({ status: 'Connecting', last: null })
   const [balls, save] = useState<Ball[]>([])
   const [history, setHistory] = useState<'loading' | 'ready' | 'error'>('loading')
+  const persisted = useRef<Ball[]>([])
+  const [shellFailed, failShell] = useState(offlineUnavailable)
+  useEffect(() => {
+    const failed = () => failShell(true)
+    window.addEventListener('kb:offline-unavailable', failed)
+    if (offlineUnavailable) failed()
+    return () => window.removeEventListener('kb:offline-unavailable', failed)
+  }, [])
+  const [cacheFailed, failCache] = useState(false)
   const [retry, attempt] = useState(0)
   const [flash, show] = useState<Ball | null>(null)
   const [lastSeen, seen] = useState(0)
@@ -21,10 +32,21 @@ export function useMatch(id: 'demo' | 'practice') {
       const text = patches.get(ball.seq)
       return text ? { ...ball, commentary: text } : ball
     }
+    void cachedHistory(id)
+      .then((rows) => {
+        if (disposed || !rows.length) return
+        save((current) => merge(rows, current).map(patch))
+        setHistory((current) => (current === 'loading' ? 'ready' : current))
+      })
+      .catch(() => {
+        if (!disposed) failCache(true)
+      })
+    let hydration = 0
     const controller = new AbortController()
     const loadingTimer = window.setTimeout(() => wait(true), 6000)
     wait(false)
     async function hydrate(head: number) {
+      const request = ++hydration
       setHistory('loading')
       try {
         const response = await fetch(
@@ -41,12 +63,12 @@ export function useMatch(id: 'demo' | 'practice') {
         )
         if (!response.ok) throw Error()
         const rows = pageSchema.parse(await response.json()).balls
-        if (!disposed) {
+        if (!disposed && request === hydration) {
           save((current) => merge(current, rows).map(patch))
           setHistory('ready')
         }
       } catch {
-        if (!disposed) setHistory('error')
+        if (!disposed && request === hydration) setHistory('error')
       }
     }
     async function readStatus() {
@@ -89,7 +111,11 @@ export function useMatch(id: 'demo' | 'practice') {
           }
           if (id === 'practice' && state.last.seq === 0) void readStatus()
         }
-        if (state.status === 'Reconnecting') loaded = false
+        if (state.status === 'Reconnecting' || state.status === 'Offline') {
+          hydration++
+          loaded = false
+          if (state.last?.savedAt) seen(state.last.savedAt)
+        }
         update((prev) =>
           state.status === 'Catching up' && prev.last ? { ...prev, status: state.status } : state,
         )
@@ -125,6 +151,13 @@ export function useMatch(id: 'demo' | 'practice') {
     }
   }, [id, retry, chat])
   useEffect(() => {
+    if (!balls.length || stream.status !== 'Live' || cacheFailed) return
+    const old = new Map(persisted.current.map((b) => [b.seq, b]))
+    const changed = balls.filter((b) => old.get(b.seq) !== b)
+    persisted.current = balls
+    void remember(id, changed).catch(() => failCache(true))
+  }, [id, balls, stream.status, cacheFailed])
+  useEffect(() => {
     if (!flash) return
     const t = setTimeout(() => show(null), 1400)
     return () => clearTimeout(t)
@@ -138,11 +171,24 @@ export function useMatch(id: 'demo' | 'practice') {
     const timer = setInterval(refresh, 1000)
     return () => clearInterval(timer)
   }, [lastSeen, stream.status])
-  const parsed = scoreSchema.safeParse(stream.last?.score)
+  const cached = balls.at(-1)
+  const parsed = scoreSchema.safeParse(stream.last?.score ?? cached?.score)
   return {
     chat,
+    cacheFailed: cacheFailed || shellFailed,
     score: parsed.success ? parsed.data : null,
-    stream,
+    stream:
+      stream.last || !cached
+        ? stream
+        : {
+            ...stream,
+            last: {
+              seq: cached.seq,
+              cycle: cached.cycle,
+              score: cached.score,
+              savedAt: Date.parse(cached.ts),
+            },
+          },
     balls,
     history,
     flash,

@@ -32,8 +32,20 @@ export default function MatchCentre({
   session,
   setSession,
 }: { day: boolean; id: 'demo' | 'practice' } & AuthProps) {
-  const { chat, score, balls, stream, history, flash, dismiss, age, paused, retry, waiting } =
-    useMatch(id)
+  const {
+    chat,
+    cacheFailed,
+    score,
+    balls,
+    stream,
+    history,
+    flash,
+    dismiss,
+    age,
+    paused,
+    retry,
+    waiting,
+  } = useMatch(id)
   const [tab, go] = useState(() =>
     sessionStorage.getItem('kb:ask-return') === id
       ? 4
@@ -72,6 +84,9 @@ export default function MatchCentre({
   const s = past ? rows.at(-1)?.score : score
   const latest = rows.at(-1)
   const online = stream.status === 'Live'
+  const offline = stream.status === 'Offline'
+  const savedAt = stream.last?.savedAt
+  const results = balls.filter((b) => b.cycle !== cycle && b.score.result).reverse()
   const status = past
     ? 'Final'
     : !online
@@ -105,7 +120,7 @@ export default function MatchCentre({
             }}
           >
             <Radio />
-            Back to live
+            {offline ? 'Latest score' : 'Back to live'}
           </button>
         ) : (
           previous && (
@@ -148,8 +163,55 @@ export default function MatchCentre({
             {key === id && <Check />}
           </a>
         ))}
+        {results.length > 0 && (
+          <>
+            <h3 className="saved-heading">
+              Recent results · {id === 'demo' ? 'Simulation' : 'Practice'}
+            </h3>
+            {results.map((b) => (
+              <button
+                key={b.seq}
+                className="saved-game"
+                onClick={() => {
+                  freeze(balls.filter((r) => r.cycle === b.cycle))
+                  review(b.cycle)
+                  go(1)
+                  menu.current?.close()
+                }}
+              >
+                <span>
+                  Match {b.cycle}
+                  <small>{b.score.result}</small>
+                </span>
+                <History size={18} />
+              </button>
+            ))}
+          </>
+        )}
       </dialog>
-      {!past && !online && (s || waiting) && (
+      {offline && (
+        <div role="status" className="offline-strip">
+          <WifiOff size={20} />
+          <div>
+            <b>{s ? 'Offline · Saved score' : 'You’re offline'}</b>
+            <small>
+              {s && savedAt
+                ? 'Last synced ' +
+                  new Date(savedAt).toLocaleString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  }) +
+                  '. '
+                : ''}
+              {s ? 'Updates resume automatically.' : 'Open this match online once to save it here.'}
+            </small>
+          </div>
+          {s && tab !== 1 && <button onClick={() => choose(1)}>Scorecard</button>}
+        </div>
+      )}
+      {!offline && !past && !online && (s || waiting) && (
         <div className="notice" role="status">
           <WifiOff />
           {stream.status}
@@ -161,9 +223,15 @@ export default function MatchCentre({
         </div>
       )}
       {!s ? (
-        <div className="skeleton" role="status">
-          {waiting ? 'Waiting for the match connection…' : 'Loading scoreboard…'}
-        </div>
+        offline ? (
+          <a href={id === 'demo' ? '#practice' : '#match'} className="sheet empty-note">
+            Check the other match →
+          </a>
+        ) : (
+          <div className="skeleton" role="status">
+            {waiting ? 'Waiting for the match connection…' : 'Loading scoreboard…'}
+          </div>
+        )
       ) : (
         <>
           <div className="sr-only" aria-live="polite">
@@ -187,12 +255,12 @@ export default function MatchCentre({
               Match {archive} · {s.result}
             </div>
           )}
-          {history === 'error' && !past && (
+          {history === 'error' && !offline && !past && (
             <div className="notice">
               Earlier deliveries unavailable.<button onClick={retry}>Retry</button>
             </div>
           )}
-          {!past && cycle !== undefined && (
+          {!past && !offline && cycle !== undefined && (
             <Game
               key={session?.user.id ?? 'guest'}
               session={session}
@@ -244,7 +312,12 @@ export default function MatchCentre({
           </nav>
           <div className={tab === 5 ? 'analysis-view' : 'columns'}>
             <div id="details" role="tabpanel" aria-labelledby={'tab' + tab} tabIndex={0}>
-              {tab === 5 ? (
+              {offline && (tab === 3 || tab === 4) ? (
+                <div className="sheet empty-note" role="status">
+                  {tab === 3 ? 'Fan chat' : 'Ask the match'} needs a connection. The scorecard and
+                  saved deliveries are available offline.
+                </div>
+              ) : tab === 5 ? (
                 <Suspense
                   fallback={
                     <div className="sheet empty-note" role="status">
@@ -278,7 +351,7 @@ export default function MatchCentre({
                   session={session}
                   setSession={setSession}
                 />
-              ) : !latest && history === 'loading' ? (
+              ) : !offline && !latest && history === 'loading' ? (
                 <div className="sheet empty-note">Loading deliveries…</div>
               ) : tab === 0 ? (
                 <Feed balls={rows} />
@@ -290,6 +363,11 @@ export default function MatchCentre({
             </div>
             {tab !== 5 && <Insights s={s} balls={rows} open={() => choose(2)} />}
           </div>
+          {cacheFailed && (
+            <p className="saved-status" role="status">
+              Offline history unavailable. Check browser storage.
+            </p>
+          )}
           <div className="meta">
             Match {archive ?? cycle} · {s.deliveries} deliveries this innings ·{' '}
             {formatOver(s.legal_balls)} overs

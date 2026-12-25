@@ -1,0 +1,42 @@
+{
+  "id": "/",
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Live simulated cricket, scorecards and ball-by-ball history, even offline.",
+  "start_url": "/#match",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101012",
+  "theme_color": "#101012",
+  "categories": ["sports", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scorecard",
+      "url": "/#scorecard"
+    },
+    {
+      "name": "Practice match",
+      "url": "/#practice"
+    }
+  ]
+}

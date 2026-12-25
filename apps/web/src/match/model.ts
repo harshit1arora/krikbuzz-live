@@ -48,7 +48,15 @@ export type Ball = z.infer<typeof ballSchema>
 export const pageSchema = z.object({ balls: z.array(ballSchema) })
 export function merge(previous: Ball[], incoming: Ball[]) {
   const rows = new Map(previous.map((b) => [b.seq, b]))
-  for (const b of incoming) rows.set(b.seq, b)
+  for (const b of incoming) {
+    const saved = rows.get(b.seq)
+    rows.set(
+      b.seq,
+      !b.commentary && saved?.commentary && saved.ts === b.ts
+        ? { ...b, commentary: saved.commentary }
+        : b,
+    )
+  }
   return [...rows.values()].sort((a, b) => a.seq - b.seq).slice(-200)
 }
 export const total = (s: Score) => s.runs + '/' + s.wickets

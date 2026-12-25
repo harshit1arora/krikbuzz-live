@@ -1,0 +1,122 @@
+button.install-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  background: transparent;
+  padding: 6px 0;
+  border: 0;
+  font-size: 14px;
+  text-align: left;
+}
+#browse .install-action {
+  color: #ffad71;
+}
+.install-sheet {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(390px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 30px;
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 0 30px 95px #0005;
+}
+.install-sheet::backdrop {
+  background: #080910a8;
+  backdrop-filter: blur(8px);
+}
+.install-sheet h2 {
+  margin: 18px 0 12px;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+}
+.install-sheet p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.install-sheet a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.install-sheet .close-install {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  border-radius: 50%;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.centre .offline-strip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 14px;
+  color: var(--text);
+}
+.offline-strip svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.offline-strip small {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.offline-strip b {
+  font-size: 14px;
+}
+.centre .offline-strip button {
+  margin-left: auto;
+  min-height: 40px;
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  padding: 5px;
+}
+.centre .saved-game {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+}
+.centre .saved-game small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.centre .saved-heading {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.centre .saved-status {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (display-mode: standalone) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

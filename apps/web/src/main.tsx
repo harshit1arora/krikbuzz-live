@@ -1,3 +1,4 @@
+import './pwa'
 import MatchCentre from './match/MatchCentre'
 import { lazy, Suspense, useState, useEffect, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -106,13 +107,20 @@ function App() {
       page(location.hash)
       window.scrollTo(0, 0)
     }
+    function regain() {
+      void restore()
+    }
+    window.addEventListener('online', regain)
     window.addEventListener('hashchange', navigate)
     if (channel)
       channel.onmessage = () => {
         clear()
         void restore()
       }
-    return () => window.removeEventListener('hashchange', navigate)
+    return () => {
+      window.removeEventListener('online', regain)
+      window.removeEventListener('hashchange', navigate)
+    }
   }, [])
   async function run(action: () => Promise<void>) {
     if (busy) return

@@ -4,14 +4,14 @@ const seq = z.number().int().nonnegative()
 const score = z
   .object({ runs: seq, wickets: seq, overs: z.string(), legal_balls: seq })
   .passthrough()
-const snapshot = z.object({ seq, cycle: seq, score })
+const snapshot = z.object({ seq, cycle: seq, score, savedAt: seq.optional() })
 const delivery = snapshot.extend({ type: z.literal('ball') }).passthrough()
 const hello = z.object({ type: z.literal('hello'), lastSeq: seq, cycle: seq, state: score })
 const page = z.object({ balls: z.array(delivery) })
 type Snapshot = z.infer<typeof snapshot>
 export type Ball = z.infer<typeof delivery>
 export type StreamState = {
-  status: 'Connecting' | 'Catching up' | 'Live' | 'Reconnecting'
+  status: 'Connecting' | 'Catching up' | 'Live' | 'Reconnecting' | 'Offline'
   last: Snapshot | null
 }
 export function backoff(attempt: number, random = Math.random()) {
@@ -40,9 +40,9 @@ export function watchMatch(
     if (!disposed) update({ status, last })
   }
   function save(next: Snapshot) {
-    last = next
+    last = { ...next, savedAt: Date.now() }
     try {
-      localStorage.setItem(key, JSON.stringify(next))
+      localStorage.setItem(key, JSON.stringify(last))
     } catch {
       /* Memory cursor remains valid. */
     }
@@ -53,7 +53,11 @@ export function watchMatch(
     const current = ++generation
     socket?.close()
     const active = () => !disposed && generation === current
-    emit(last || attempt ? 'Reconnecting' : 'Connecting')
+    if (window.navigator?.onLine === false) {
+      emit('Offline')
+      return
+    }
+    emit(attempt && last ? 'Offline' : last || attempt ? 'Reconnecting' : 'Connecting')
     const url = new URL('/ws', location.href)
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
     url.searchParams.set('matchId', id)
@@ -82,7 +86,7 @@ export function watchMatch(
       window.clearInterval(health)
       generation++
       ws.close()
-      emit('Reconnecting')
+      emit(last ? 'Offline' : 'Reconnecting')
       retry = window.setTimeout(connect, backoff(attempt++))
     }
     function consume(ball: Ball, replay: boolean) {
@@ -162,17 +166,25 @@ export function watchMatch(
     }
     ws.onerror = () => ws.close()
   }
+  function offline() {
+    generation++
+    window.clearTimeout(retry)
+    socket?.close()
+    emit('Offline')
+  }
   function resume() {
     if (!document.hidden && socket?.readyState !== WebSocket.OPEN) connect()
   }
-  window.addEventListener('online', resume)
+  window.addEventListener('offline', offline)
+  window.addEventListener('online', connect)
   document.addEventListener('visibilitychange', resume)
   connect()
   return () => {
     disposed = true
     generation++
     window.clearTimeout(retry)
-    window.removeEventListener('online', resume)
+    window.removeEventListener('offline', offline)
+    window.removeEventListener('online', connect)
     document.removeEventListener('visibilitychange', resume)
     socket?.close()
   }

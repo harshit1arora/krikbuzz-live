@@ -1,3 +1,4 @@
+import { Install } from './Install'
 import { useState, useEffect, useRef } from 'react'
 import { ArrowUp, ArrowRight, Menu, X, ChevronDown, Activity } from 'lucide-react'
 
@@ -22,6 +23,7 @@ const groups = [
     ['FAQs', 'faq'],
     ['Accessibility', 'accessibility'],
     ['System status', 'status'],
+    ['Install app', 'install'],
   ],
   ['Krikbuzz', ['About us', 'about'], ['Privacy', 'privacy'], ['Terms of use', 'terms']],
 ] as const
@@ -70,7 +72,7 @@ const pages: Record<string, [string, string, string][]> = {
     ],
     [
       'On this device',
-      'A session cookie keeps you signed in. Your browser remembers your theme and may keep drafts and return links for the current tab.',
+      'Your browser can save public scorecards and the last 200 deliveries per match for offline reading. Clear site data to remove them. A session cookie keeps you signed in. Your browser remembers your theme and may keep drafts and return links for the current tab.',
       'Sign out on shared devices. Use test details for this demo and keep sensitive information out of questions and chat.',
     ],
   ],
@@ -163,11 +165,15 @@ export function Navigation({ route }: { route: string }) {
         {groups.slice(0, 3).map(([name, ...items]) => (
           <div key={name}>
             <b>{name}</b>
-            {items.map(([label, path]) => (
-              <a key={path} href={'#' + path}>
-                {label}
-              </a>
-            ))}
+            {items.map(([label, path]) =>
+              path === 'install' ? (
+                <Install key={path} />
+              ) : (
+                <a key={path} href={'#' + path}>
+                  {label}
+                </a>
+              ),
+            )}
           </div>
         ))}
       </nav>
@@ -197,11 +203,15 @@ export function Footer() {
           {groups.map(([name, ...links]) => (
             <nav key={name} aria-label={name}>
               <h2>{name}</h2>
-              {links.map(([label, path]) => (
-                <a href={'#' + path} key={path}>
-                  {label}
-                </a>
-              ))}
+              {links.map(([label, path]) =>
+                path === 'install' ? (
+                  <Install key={path} />
+                ) : (
+                  <a href={'#' + path} key={path}>
+                    {label}
+                  </a>
+                ),
+              )}
             </nav>
           ))}
         </div>

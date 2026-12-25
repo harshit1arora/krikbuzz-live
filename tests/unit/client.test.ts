@@ -80,3 +80,21 @@ test('old cursor recovers in pages, then resubscribes exactly at the recovered h
     close()
   }
 })
+test('offline launch waits for connectivity and resumes from the saved cursor', () => {
+  mock(31)
+  const network = { onLine: false }
+  Object.assign(window, { navigator: network })
+  const states: string[] = []
+  const close = watchMatch('demo', (state) => states.push(state.status))
+  expect(states).toEqual(['Offline'])
+  expect(Socket.opened).toHaveLength(0)
+  network.onLine = true
+  window.dispatchEvent(new Event('online'))
+  expect(Socket.opened[0]?.url.searchParams.get('since')).toBe('31')
+  window.dispatchEvent(new Event('offline'))
+  expect(Socket.opened[0]?.readyState).toBe(3)
+  expect(states.at(-1)).toBe('Offline')
+  close()
+  window.dispatchEvent(new Event('online'))
+  expect(Socket.opened).toHaveLength(1)
+})
