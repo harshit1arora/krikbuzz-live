@@ -1,0 +1,35 @@
+# Run this stack on an independent CPU host. No inbound ports required.
+name: krikbuzz-ai
+services:
+  model:
+    image: ollama/ollama:0.13.5
+    environment:
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+    restart: unless-stopped
+    volumes: ['weights:/root/.ollama']
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  weights:
+    image: ollama/ollama:0.13.5
+    environment:
+      OLLAMA_HOST: http://model:11434
+    command: ['pull', 'qwen2.5:0.5b-instruct']
+    depends_on:
+      model: { condition: service_healthy }
+  runner:
+    image: node:22-bookworm-slim
+    user: node
+    restart: unless-stopped
+    volumes: ['./infrastructure/ai-runner.mjs:/opt/runner.mjs:ro']
+    command: ['node', '/opt/runner.mjs']
+    environment:
+      KB_APP: ${KB_APP:?Set Render HTTPS origin}
+      KB_WORKER_SECRET: ${KB_WORKER_SECRET:?Set runner secret}
+    depends_on:
+      weights: { condition: service_completed_successfully }
+volumes:
+  weights:

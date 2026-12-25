@@ -1,5 +1,9 @@
 # Krikbuzz Live
 
+[Open the public match centre](https://krikbuzz-live-7mjd.onrender.com/#match) · [Phase 20 public load tests, rubric and hosting limits](docs/phase-20.md)
+
+The free demo uses a separate temporary inference worker. The public URL can sleep, and the database requires an owner claim to survive beyond December 28, 2026. Review the Phase 20 notes before relying on it.
+
 [Phase 19 local AI and measured delivery](docs/phase-19.md) covers commentary, Ask, chat moderation and innings recaps. Use `docker compose -f compose.yaml -f compose.ai.yaml up --build -d --wait` with Ollama and Qwen 2.5 0.5B Instruct. For the Windows mixed benchmark use `./tests/ai-isolated.ps1 -Mixed`.
 
 For the [Phase 18 realtime configuration and measured latency](docs/phase-18.md), run `docker compose -f compose.yaml -f compose.realtime.yaml up --build -d --wait`. This uses verified factual commentary by default to avoid local model contention.
