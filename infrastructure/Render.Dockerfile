@@ -15,7 +15,7 @@ COPY --from=build /app/dist dist/
 COPY --from=build /app/packages/database/migrations packages/database/migrations/
 COPY --from=build /app/apps/web/dist public/
 COPY infrastructure/nginx.conf site.conf
-COPY infrastructure/render-start.sh .
+COPY infrastructure/render-start.sh infrastructure/relay.mjs ./
 USER node
 EXPOSE 10000
 ENTRYPOINT ["tini","-g","--","bash","render-start.sh"]
