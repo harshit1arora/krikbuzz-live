@@ -5,7 +5,7 @@ export function connectDatabase(connectionString: string) {
   const pool = new pg.Pool({
     connectionString,
     max: 8,
-    connectionTimeoutMillis: 2000,
+    connectionTimeoutMillis: process.env.RENDER ? 15000 : 2000,
     query_timeout: 3000,
     idleTimeoutMillis: 15000,
   })

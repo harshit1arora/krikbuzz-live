@@ -31,13 +31,24 @@ if [[ -z "${KB_LOCAL_AI:-}" ]]; then
   export KB_LOCAL_AI=http://127.0.0.1:11434 KB_EMBEDDED_MODEL=1
   (unset DATABASE_URL JWT_SECRET; while true; do nice -n 15 ollama serve || true; sleep 5; done) &
 fi
-trap 'jobs -pr | xargs -r kill' EXIT
+trap 'for pid in $(jobs -pr); do kill "$pid" 2>/dev/null || true; done' EXIT
 trap 'exit 0' TERM INT
 redis-server --bind 127.0.0.1 --save "" --appendonly no --maxmemory 48mb --maxmemory-policy noeviction &
 node dist/migrate.mjs
-PORT=4301 node dist/worker.mjs &
+wait_for_port() {
+  for ((attempt=0;attempt<60;attempt++)); do
+    if (echo >/dev/tcp/127.0.0.1/"$1") 2>/dev/null; then return; fi
+    kill -0 "$2" || return 1
+    sleep 1
+  done
+  return 1
+}
 PORT=4300 node dist/server.mjs &
+wait_for_port 4300 "$!"
 PORT=4302 node dist/server.mjs &
+wait_for_port 4302 "$!"
+KB_SIM_RETENTION=72h PORT=4301 node dist/worker.mjs &
+wait_for_port 4301 "$!"
 nginx -c /tmp/nginx.conf -g 'daemon off;' &
 wait -n
 exit 1

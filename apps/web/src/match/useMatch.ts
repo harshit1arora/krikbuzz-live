@@ -28,7 +28,12 @@ export function useMatch(id: 'demo' | 'practice') {
       setHistory('loading')
       try {
         const response = await fetch(
-          '/api/matches/' + id + '/balls?since=' + Math.max(0, head - 200) + '&through=' + head,
+          '/api/matches/' +
+            id +
+            '/balls?recent=1&since=' +
+            Math.max(0, head - 200) +
+            '&through=' +
+            head,
           {
             cache: 'no-store',
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),

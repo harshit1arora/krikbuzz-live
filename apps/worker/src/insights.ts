@@ -1,3 +1,4 @@
+import { pruneSimulation } from './retention'
 import { Queue, Worker } from 'bullmq'
 import type { Redis } from 'ioredis'
 import { connectDatabase } from '@krikbuzz/database'
@@ -123,8 +124,19 @@ export function insights(url: string, connection: Redis, log: Logger) {
       polling = false
     }
   }
+  async function maintain() {
+    try {
+      const count = await pruneSimulation(pool)
+      log.info(count, 'Simulation retention complete')
+    } catch {
+      log.warn('Simulation retention failed, will retry')
+    }
+  }
+  const cleanup = process.env.KB_SIM_RETENTION === '72h' ? setInterval(maintain, 300000) : undefined
+  if (cleanup) void maintain()
   const timer = setInterval(scan, 600)
   return async () => {
+    clearInterval(cleanup)
     clearInterval(timer)
     await worker.close()
     await queue.close()

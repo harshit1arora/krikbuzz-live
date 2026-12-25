@@ -72,3 +72,22 @@ test.runIf(process.env.TEST_OLLAMA)(
   },
   30000,
 )
+test('embedded model accepts only valid labels and preserves the numeric scores contract', async () => {
+  vi.stubEnv('KB_EMBEDDED_MODEL', '1')
+  try {
+    const review = reviewer(host, vi.fn())
+    for (const [response, status] of [
+      ['"good"', 'allowed'],
+      ['"bad"', 'blocked'],
+      ['"yes"', 'held'],
+      ['0', 'held'],
+    ]) {
+      mock(response!)
+      expect((await moderate('Cricket today', review)).status).toBe(status)
+    }
+    mock('1')
+    expect((await respond('top scorer', rows, 1, 1, host)).model).toBe(true)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})

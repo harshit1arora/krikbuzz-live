@@ -4,6 +4,7 @@ import type { Pool, PoolClient } from 'pg'
 import { failure } from '@krikbuzz/shared'
 import { type Match, control } from './store'
 const page = z.object({
+  recent: z.literal('1').optional(),
   since: z.coerce.number().int().min(0).max(2147483647).default(0),
   through: z.coerce.number().int().min(0).max(2147483647).optional(),
 })
@@ -77,7 +78,15 @@ export async function reads(app: FastifyInstance, { pool }: { pool: Pool }) {
     const head = Math.min(through ?? m.last_seq, m.last_seq)
     if (since > head) return invalid(r)
     const rows = await history(pool, id, since, head)
-    return { balls: rows, hasMore: head - since > rows.length, lastSeq: head }
+    const truncated = since < head && rows[0]?.seq !== since + 1
+    if (truncated && since > 0 && !q.data.recent)
+      return r.code(410).send(failure('HISTORY_EXPIRED', 'Reconnect for a fresh snapshot.'))
+    return {
+      balls: rows,
+      hasMore: (rows.at(-1)?.seq ?? head) < head,
+      lastSeq: head,
+      ...(truncated ? { truncated: true } : {}),
+    }
   })
 }
 
